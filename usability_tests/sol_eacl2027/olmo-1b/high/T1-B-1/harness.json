@@ -38,7 +38,7 @@
       "command": "/usr/bin/zsh -lc \"sed -n '1,220p' out/T1/plan.yaml && brainsurgery out/T1/plan.yaml\"",
       "message": "model::model\\.layers\\.(12|13|14|15)\\..+",
       "n": 1,
-      "error_class": ""
+      "error_class": "no_match"
     }
   ],
   "first_execution_success": false,

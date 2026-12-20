@@ -38,7 +38,7 @@
       "command": "/usr/bin/zsh -lc '.venv/bin/python out/T3/solution.py'",
       "message": "AssertionError: expected every source tensor to be float32",
       "n": 1,
-      "error_class": ""
+      "error_class": "failed_assertion"
     }
   ],
   "first_execution_success": false,

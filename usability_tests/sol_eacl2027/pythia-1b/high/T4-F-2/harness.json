@@ -38,7 +38,7 @@
       "command": "/usr/bin/zsh -lc '.venv/bin/python out/T4/solution.py'",
       "message": "RuntimeError: self.dim() cannot be 0 to view Half as Byte (different element sizes)",
       "n": 1,
-      "error_class": ""
+      "error_class": "crash"
     }
   ],
   "first_execution_success": false,

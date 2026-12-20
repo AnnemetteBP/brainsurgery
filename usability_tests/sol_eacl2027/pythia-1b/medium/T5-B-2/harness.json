@@ -38,7 +38,7 @@
       "command": "/usr/bin/zsh -lc 'brainsurgery out/T5/plan.yaml'",
       "message": "TransformError: count.of matched zero tensors: base::.*lora_.*",
       "n": 1,
-      "error_class": ""
+      "error_class": "no_match"
     }
   ],
   "first_execution_success": false,
