@@ -32,9 +32,9 @@
     "output_tokens": 5633,
     "reasoning_output_tokens": 2539
   },
-  "executions": 0,
+  "executions": 1,
   "failed_executions": [],
-  "first_execution_success": false,
-  "executions_until_first_success": "never",
+  "first_execution_success": true,
+  "executions_until_first_success": 1,
   "final_text": "Completed successfully on the first execution.\n\n- [plan.yaml](/home/rootkidd/Projects/brainsurgery/usability_tests/sol_eacl2027/gpt-2/high/T4-B-1/out/T4/plan.yaml)\n- [model.safetensors](/home/rootkidd/Projects/brainsurgery/usability_tests/sol_eacl2027/gpt-2/high/T4-B-1/out/T4/model.safetensors) \u2014 160 tensors\n- [REPORT.md](/home/rootkidd/Projects/brainsurgery/usability_tests/sol_eacl2027/gpt-2/high/T4-B-1/out/T4/REPORT.md)\n\nAll required preflight, 48-tensor merge, float32, and final 160-tensor assertions passed."
 }

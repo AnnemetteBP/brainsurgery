@@ -148,7 +148,7 @@ outside the sandbox. Nothing from `references/`, `solutions/`, `review/` or
 | `run_matrix.py`, `run_matrix_codex.py` | Run a Claude or Codex matrix resumably and in parallel |
 | `run_full_claude.sh`, `run_full_codex.sh` | Run a full vendor matrix; the Codex launcher handles one repeat at a time on Linux |
 | `audit_codex.py` | Recompute Codex harness fields from transcripts and report manual bookkeeping still required |
-| `resummarise.py` | Recomputes execution counts in `harness.json` from saved Claude transcripts |
+| `resummarise.py` | Recomputes execution counts in `harness.json` from saved Claude and Codex transcripts |
 | `grade.py` | Grades an output against `references/<target>/<test>`; independent of BrainSurgery |
 | `analyze.py` | Aggregates run records into the study tables |
 | `compare_artifacts.py` | Lays the implementations of one test side by side across conditions, agents and tiers, with size and execution counts |
@@ -264,8 +264,8 @@ Pooled over agents, targets and tiers:
 | Condition | Success | First run OK | Median cost (USD) | Median time to solution | Median output tokens |
 |---|---|---|---|---|---|
 | P (Python) | 360/360 | 349/360 (97%) | 0.32 | 72 s | 3.5k |
-| F (free choice) | 360/360 | 329/360 (91%) | 0.41 | 107 s | 4.9k |
-| B (BrainSurgery) | 360/360 | 333/360 (92%) | 0.68 | 140 s | 6.1k |
+| F (free choice) | 360/360 | 335/360 (93%) | 0.41 | 107 s | 4.9k |
+| B (BrainSurgery) | 360/360 | 335/360 (93%) | 0.68 | 140 s | 6.1k |
 
 By agent (pooled over targets and tiers), as P / F / B:
 
@@ -274,7 +274,7 @@ By agent (pooled over targets and tiers), as P / F / B:
 | Sonnet 5 | 96% / 89% / 98% | 0.16 / 0.21 / 0.49 | 61 / 85 / 164 s | 4.0k / 5.7k / 11.2k |
 | Opus 5 | 99% / 92% / 100% | 0.38 / 0.54 / 0.76 | 71 / 111 / 127 s | 4.4k / 6.8k / 7.1k |
 | Fable 5.1 | 94% / 96% / 100% | 0.53 / 0.63 / 1.02 | 55 / 76 / 104 s | 3.1k / 4.1k / 5.3k |
-| gpt-5.6-sol | 99% / 89% / 72% | 0.28 / 0.34 / 0.50 | 124 / 169 / 173 s | 2.8k / 4.1k / 3.7k |
+| gpt-5.6-sol | 99% / 96% / 74% | 0.28 / 0.34 / 0.50 | 124 / 169 / 173 s | 2.8k / 4.1k / 3.7k |
 
 By effort tier, Claude agents only (the Codex tiers are named differently and
 map to reasoning effort, so they are not pooled with these):
@@ -289,9 +289,9 @@ By target (pooled over agents and tiers):
 
 | Target | First run OK | Median cost | Median time |
 |---|---|---|---|
-| gpt-2 | 99% / 93% / 94% | 0.30 / 0.38 / 0.65 | 61 / 100 / 131 s |
-| olmo-1b | 98% / 91% / 93% | 0.33 / 0.44 / 0.69 | 80 / 116 / 153 s |
-| pythia-1b | 94% / 90% / 90% | 0.33 / 0.39 / 0.71 | 71 / 103 / 145 s |
+| gpt-2 | 99% / 95% / 95% | 0.30 / 0.38 / 0.65 | 61 / 100 / 131 s |
+| olmo-1b | 98% / 94% / 93% | 0.33 / 0.44 / 0.69 | 80 / 116 / 153 s |
+| pythia-1b | 94% / 90% / 91% | 0.33 / 0.39 / 0.71 | 71 / 103 / 145 s |
 
 ### Correctness does not separate the conditions
 
@@ -308,8 +308,8 @@ First-run success is the one place the plan condition wins outright for the
 Claude agents: 268 of 270, against 260 for Python and 249 for free choice.
 That is what the executable assertions in a plan are for, and it is the
 clearest quantitative support for the paper's inspectability claim. It does
-not hold for the Codex agent, which is at 72% in condition B against 99% in
-Python. Its 22 condition-B first-run failures are plan-authoring errors caught
+not hold for the Codex agent, which is at 74% in condition B against 99% in
+Python. Its 23 condition-B first-run failures are plan-authoring errors caught
 by the plan itself before anything is written: schema rejections from the
 loader, transform errors such as a path pattern matching zero tensors, and
 failed `assert` and write-count checks. It recovered from every one of them

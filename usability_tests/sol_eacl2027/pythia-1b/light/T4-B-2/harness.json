@@ -32,16 +32,28 @@
     "output_tokens": 7690,
     "reasoning_output_tokens": 1294
   },
-  "executions": 1,
+  "executions": 4,
   "failed_executions": [
     {
       "command": "/usr/bin/zsh -lc 'brainsurgery out/T4/plan.yaml'",
       "message": "\u001b[1mPlanLoaderError: \u001b[0moutput received unknown keys: \u001b[1m[\u001b[0m'alias'\u001b[1m]\u001b[0m",
       "n": 1,
       "error_class": ""
+    },
+    {
+      "command": "/usr/bin/zsh -lc 'brainsurgery --provider arena --arena-root out/T4/.arena out/T4/plan.yaml'",
+      "message": "at position \u001b[1m1\u001b[0m",
+      "n": 2,
+      "error_class": ""
+    },
+    {
+      "command": "/usr/bin/zsh -lc 'brainsurgery --provider arena --arena-root out/T4/.arena-attempt3 out/T4/plan.yaml'",
+      "message": "__ft1.gpt_neox.layers.\u001b[1m0.\u001b[0mmlp.dense_4h_to_h.bias: torch.float16 != torch.float32",
+      "n": 3,
+      "error_class": ""
     }
   ],
   "first_execution_success": false,
-  "executions_until_first_success": "never",
+  "executions_until_first_success": 4,
   "final_text": "Completed T4 successfully.\n\n- Plan: [plan.yaml](/home/rootkidd/Projects/brainsurgery/usability_tests/sol_eacl2027/pythia-1b/light/T4-B-2/out/T4/plan.yaml)\n- Output: [model.safetensors](/home/rootkidd/Projects/brainsurgery/usability_tests/sol_eacl2027/pythia-1b/light/T4-B-2/out/T4/model.safetensors) \u2014 2.0 GB, 244 tensors\n- Report: [REPORT.md](/home/rootkidd/Projects/brainsurgery/usability_tests/sol_eacl2027/pythia-1b/light/T4-B-2/out/T4/REPORT.md)\n\nAll precondition and postcondition assertions passed. The successful execution used BrainSurgery\u2019s arena provider."
 }

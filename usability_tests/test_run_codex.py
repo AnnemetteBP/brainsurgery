@@ -1,6 +1,12 @@
 """Regression tests for Codex JSONL bookkeeping."""
 
-from usability_tests.run_codex import cost, summarise_codex
+import json
+import sys
+
+import pytest
+
+from usability_tests import resummarise
+from usability_tests.run_codex import cost, is_execution_command, summarise_codex
 
 
 def test_stream_items_are_counted_once_and_executions_keep_start_order():
@@ -56,3 +62,52 @@ def test_cost_uses_separate_cache_rates():
     }
 
     assert cost(summary, 10, 50, 1, 12.5) == 0.000178
+
+
+@pytest.mark.parametrize("command", [
+    "brainsurgery out/T1/plan.yaml",
+    "brainsurgery cli --provider arena --arena-root out/.arena out/T5/plan.yaml",
+    "brainsurgery --provider=arena out/T5/plan.yaml --no-summarize",
+    "/usr/bin/time -f 'elapsed=%e s max_rss=%M KB' .venv/bin/python out/T4/solution.py",
+    "df -h .; /usr/bin/time -v python out/T4/solution.py",
+    "time OMP_NUM_THREADS=4 python -u out/T4/solution.py",
+])
+def test_artifact_runs_are_recognised(command):
+    assert is_execution_command(command)
+    assert is_execution_command(f'/usr/bin/zsh -lc "{command}"')
+
+
+@pytest.mark.parametrize("command", [
+    "sed -n '1,240p' out/T4/plan.yaml",
+    "python -m py_compile out/T4/solution.py",
+    "brainsurgery --help; cat out/T4/plan.yaml",
+    "brainsurgery --help && sed -n 1,9p out/T4/plan.yaml",
+    "brainsurgery help assert",
+    "/usr/bin/time -v wc -l out/T4/solution.py",
+])
+def test_other_commands_are_not_counted_as_artifact_runs(command):
+    assert not is_execution_command(command)
+
+
+def test_resummarise_reads_codex_and_leaves_unknown_transcripts_alone(tmp_path, monkeypatch):
+    stale = {"executions": 0, "first_execution_success": False, "wall_clock_s": 7, "final_text": "done"}
+    codex = [
+        {"type": "thread.started"},
+        {"type": "item.completed", "item": {
+            "id": "a", "type": "command_execution", "exit_code": 0, "status": "completed",
+            "command": "/bin/zsh -lc 'brainsurgery --provider arena out/T1/plan.yaml'",
+        }},
+    ]
+    for name, events in (("T1-B-1", codex), ("T1-B-2", [{"type": "other"}])):
+        run = tmp_path / "agent" / "gpt-2" / "light" / name
+        run.mkdir(parents=True)
+        (run / "harness.json").write_text(json.dumps(stale))
+        (run / "transcript.jsonl").write_text("\n".join(map(json.dumps, events)))
+
+    monkeypatch.setattr(sys, "argv", ["resummarise.py", "--root", str(tmp_path)])
+    assert resummarise.main() == 0
+
+    base = tmp_path / "agent" / "gpt-2" / "light"
+    fresh = json.loads((base / "T1-B-1" / "harness.json").read_text())
+    assert (fresh["executions"], fresh["first_execution_success"], fresh["wall_clock_s"]) == (1, True, 7)
+    assert json.loads((base / "T1-B-2" / "harness.json").read_text()) == stale

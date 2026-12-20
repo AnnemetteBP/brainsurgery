@@ -3,13 +3,14 @@
 
     .venv/bin/python usability_tests/resummarise.py [--root DIR]
 
-Use after changing how run_claude.py counts executions; other fields
-(timestamps, wall clock, cap, ids) are kept. Runs without a transcript are left alone.
+Use after changing how executions are counted (EXEC_RE in run_claude.py, shared
+by both drivers); other fields (timestamps, wall clock, cap, ids) are kept. Runs
+without a transcript are left alone.
 
-`summarise` reads the Claude Code stream-json transcript. A transcript in any
-other shape (a Codex run, for instance) carries no `assistant` records, so it
-is reported as unsupported and its harness.json is left untouched; counting it
-would silently rewrite valid records as zero executions.
+The parser is chosen from the transcript itself: `assistant` records mean Claude
+Code stream-json, `thread.started` means `codex exec --json`. Any other shape is
+reported as unsupported and its harness.json is left untouched; counting it with
+the wrong parser would silently rewrite valid records as zero executions.
 """
 
 from __future__ import annotations
@@ -21,6 +22,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from run_claude import summarise  # noqa: E402
+from run_codex import summarise_codex  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 FIELDS = ("tool_calls", "executions", "failed_executions", "first_execution_success", "executions_until_first_success")
@@ -36,13 +38,17 @@ def main() -> int:
         if not harness_path.exists():
             continue
         events = [json.loads(line) for line in transcript.read_text().splitlines() if line.strip()]
-        if not any(e.get("type") == "assistant" for e in events):
+        harness = json.loads(harness_path.read_text())
+        types = {e.get("type") for e in events}
+        if "assistant" in types:
+            fresh = summarise(events)
+        elif "thread.started" in types:
+            fresh = summarise_codex(events, harness.get("final_text", ""))
+        else:
             print(f"[resummarise] unreadable transcript format, skipped: "
                   f"{transcript.parent.relative_to(args.root)}")
             unsupported += 1
             continue
-        fresh = summarise(events)
-        harness = json.loads(harness_path.read_text())
         old_classes = {f["n"]: f.get("error_class", "") for f in harness.get("failed_executions", [])}
         for f in fresh["failed_executions"]:
             f["error_class"] = old_classes.get(f["n"], "")
