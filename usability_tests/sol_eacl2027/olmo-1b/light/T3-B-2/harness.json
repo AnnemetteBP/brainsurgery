@@ -38,13 +38,13 @@
       "command": "/usr/bin/zsh -lc \"sed -n '1,160p' out/T3/plan.yaml && brainsurgery out/T3/plan.yaml\"",
       "message": "'500MB', '5GB'",
       "n": 1,
-      "error_class": ""
+      "error_class": "save_error"
     },
     {
       "command": "/usr/bin/zsh -lc 'brainsurgery out/T3/plan.yaml'",
       "message": "PlanLoaderError: output.shard must be a non-empty string when provided",
       "n": 2,
-      "error_class": ""
+      "error_class": "crash"
     }
   ],
   "first_execution_success": false,

@@ -38,7 +38,7 @@
       "command": "/usr/bin/zsh -lc \"sed -n '1,260p' out/T4/plan.yaml && brainsurgery out/T4/plan.yaml\"",
       "message": "ft1::gpt_neox.layers.0.attention.masked_bias",
       "n": 1,
-      "error_class": ""
+      "error_class": "failed_assertion"
     }
   ],
   "first_execution_success": false,

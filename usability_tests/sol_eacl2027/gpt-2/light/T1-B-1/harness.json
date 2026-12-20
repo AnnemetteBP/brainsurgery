@@ -38,7 +38,7 @@
       "command": "/usr/bin/zsh -lc \"sed -n '1,200p' out/T1/plan.yaml && brainsurgery out/T1/plan.yaml\"",
       "message": "TransformError: count.of matched zero tensors: model::h\\.(9|10|11)\\..+",
       "n": 1,
-      "error_class": ""
+      "error_class": "no_match"
     }
   ],
   "first_execution_success": false,

@@ -38,7 +38,7 @@
       "command": "/usr/bin/zsh -lc '.venv/bin/python out/T5/solution.py'",
       "message": "AssertionError: an adapted base tensor is missing",
       "n": 1,
-      "error_class": ""
+      "error_class": "failed_assertion"
     }
   ],
   "first_execution_success": false,

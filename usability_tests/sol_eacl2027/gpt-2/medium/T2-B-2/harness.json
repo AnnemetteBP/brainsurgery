@@ -38,7 +38,7 @@
       "command": "/usr/bin/zsh -lc 'ls -l out/T2/plan.yaml && brainsurgery out/T2/plan.yaml'",
       "message": "    object_type=list",
       "n": 1,
-      "error_class": ""
+      "error_class": "crash"
     }
   ],
   "first_execution_success": false,

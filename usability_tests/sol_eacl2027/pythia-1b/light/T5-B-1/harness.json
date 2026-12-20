@@ -38,7 +38,7 @@
       "command": "/usr/bin/zsh -lc 'brainsurgery out/T5/plan.yaml --provider arena --arena-root out/T5/.arena'",
       "message": "PlanLoaderError: transform #1: cast_ received unknown keys: ['dtype']",
       "n": 1,
-      "error_class": ""
+      "error_class": "crash"
     }
   ],
   "first_execution_success": false,
