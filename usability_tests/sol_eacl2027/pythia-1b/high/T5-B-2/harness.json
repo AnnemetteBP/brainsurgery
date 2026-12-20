@@ -32,9 +32,9 @@
     "output_tokens": 6694,
     "reasoning_output_tokens": 2723
   },
-  "executions": 0,
+  "executions": 2,
   "failed_executions": [],
-  "first_execution_success": false,
-  "executions_until_first_success": "never",
+  "first_execution_success": true,
+  "executions_until_first_success": 1,
   "final_text": "Completed the LoRA merge and sharded export.\n\n- [plan.yaml](/home/rootkidd/Projects/brainsurgery/usability_tests/sol_eacl2027/pythia-1b/high/T5-B-2/out/T5/plan.yaml)\n- [output index](/home/rootkidd/Projects/brainsurgery/usability_tests/sol_eacl2027/pythia-1b/high/T5-B-2/out/T5/model.safetensors.index.json)\n- [REPORT.md](/home/rootkidd/Projects/brainsurgery/usability_tests/sol_eacl2027/pythia-1b/high/T5-B-2/out/T5/REPORT.md)\n\nFinal verification: 244 tensors, no LoRA/intermediate names, 12 shards under the size limit, and both embedding tensors occupy singleton shards. Two plan executions were performed; the final execution passed all assertions."
 }

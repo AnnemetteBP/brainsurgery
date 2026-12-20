@@ -51,12 +51,16 @@ REPO = HERE.parent
 # An "execution" is a Bash command that runs the participant's artifact: the script
 # (python [flags] ... solution.py), the plan (brainsurgery [cli] [flags] ... plan.yaml, as a
 # program, not just the word), a run.sh, or a merge tool. The command may be preceded by
-# a separator, `time`, or environment assignments; reading or editing the file
-# (cat, sed, chmod, wc ...) does not count.
-_PRE = r"(?:^|[;&|(]\s*|\n\s*)(?:time\s+)?(?:\w+=\S+\s+)*(?:\S*/)?"
+# a separator, `time` (with its own options), or environment assignments; reading or
+# editing the file (cat, sed, chmod, wc ...) does not count. Options of `time` and
+# `brainsurgery` may take a separate value (`--provider arena`, `-f 'elapsed=%e s'`).
+# Python options may not, so that `python -m py_compile solution.py` stays uncounted.
+_OPTS = r"(?:\s+-[^\s;&|]+(?:\s+(?:'[^'\n]*'|\"[^\"\n]*\"|[^-\s;&|'\"][^\s;&|]*))?)*"
+_ENV = r"(?:\w+=\S+\s+)*"
+_PRE = r"(?:^|[;&|(]\s*|\n\s*)" + _ENV + r"(?:(?:/usr/bin/)?time" + _OPTS + r"\s+)?" + _ENV + r"(?:\S*/)?"
 EXEC_RE = re.compile(
     _PRE + r"(?:python[0-9.]*(?:\s+-\S+)*\s+\S*solution\.py"
-    r"|brainsurgery(?:\s+cli)?(?:\s+-\S+)*\s+\S*plan\.yaml"
+    r"|brainsurgery(?:\s+cli)?" + _OPTS + r"\s+[^\s;&|]*plan\.yaml"
     r"|(?:bash\s+|sh\s+)?(?:\./|\S*/)?run\.sh"
     r"|mergekit-\w+\s)"
 )

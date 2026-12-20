@@ -32,9 +32,9 @@
     "output_tokens": 5053,
     "reasoning_output_tokens": 1336
   },
-  "executions": 0,
+  "executions": 1,
   "failed_executions": [],
-  "first_execution_success": false,
-  "executions_until_first_success": "never",
+  "first_execution_success": true,
+  "executions_until_first_success": 1,
   "final_text": "Completed successfully.\n\n- Artifact: [model.safetensors](/home/rootkidd/Projects/brainsurgery/usability_tests/sol_eacl2027/olmo-1b/high/T2-F-2/out/T2/model.safetensors)\n- Solution: [solution.py](/home/rootkidd/Projects/brainsurgery/usability_tests/sol_eacl2027/olmo-1b/high/T2-F-2/out/T2/solution.py)\n- Report: [REPORT.md](/home/rootkidd/Projects/brainsurgery/usability_tests/sol_eacl2027/olmo-1b/high/T2-F-2/out/T2/REPORT.md)\n\nThe first artifact-producing execution succeeded. Independent verification confirmed all 114 tensors have the exact expected keys, shapes, dtypes, and bit-exact values."
 }

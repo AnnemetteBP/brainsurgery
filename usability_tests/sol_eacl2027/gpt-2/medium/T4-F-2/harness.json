@@ -32,9 +32,9 @@
     "output_tokens": 4812,
     "reasoning_output_tokens": 1420
   },
-  "executions": 0,
+  "executions": 1,
   "failed_executions": [],
-  "first_execution_success": false,
-  "executions_until_first_success": "never",
+  "first_execution_success": true,
+  "executions_until_first_success": 1,
   "final_text": "Completed T4 successfully.\n\n- Output: [model.safetensors](/home/rootkidd/Projects/brainsurgery/usability_tests/sol_eacl2027/gpt-2/medium/T4-F-2/out/T4/model.safetensors)\n- Script: [solution.py](/home/rootkidd/Projects/brainsurgery/usability_tests/sol_eacl2027/gpt-2/medium/T4-F-2/out/T4/solution.py)\n- Report: [REPORT.md](/home/rootkidd/Projects/brainsurgery/usability_tests/sol_eacl2027/gpt-2/medium/T4-F-2/out/T4/REPORT.md)\n\nThe first production execution succeeded. Independent validation confirmed 48 formula-exact merged tensors, 112 bit-exact unchanged tensors, and 160 tensors total."
 }

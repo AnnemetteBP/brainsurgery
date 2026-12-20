@@ -39,14 +39,15 @@ against 260 for Python. Full tables and caveats are in `README.md`.
 ## 3. Reproducing the numbers
 
 ```bash
-.venv/bin/python usability_tests/resummarise.py   # execution counts from Claude transcripts
+.venv/bin/python usability_tests/resummarise.py   # execution counts, Claude and Codex transcripts
 .venv/bin/python usability_tests/doc_time.py      # doc-consultation time, Claude transcripts only
 .venv/bin/python usability_tests/analyze.py       # per agent/target/effort/condition + pooled
 ```
 
 Both `resummarise.py` and `doc_time.py` skip transcripts they cannot parse and
-say how many; a non-zero "unsupported format" count is the Codex cohort and is
-expected. Neither writes to a cell whose transcript is missing.
+say how many. For `doc_time.py` a non-zero "unsupported format" count is the
+Codex cohort and is expected; `resummarise.py` reads both formats and should
+report 0. Neither writes to a cell whose transcript is missing.
 
 To confirm every review is still valid for the artifact it read:
 
@@ -162,8 +163,16 @@ time cap, so `cap_hit` values are not directly comparable; the tier names are
   found nothing in the Codex event stream, and rewrote all 270 valid
   `sol_eacl2027` records to zero executions and `first_execution_success:
   false` -- which showed up only as pooled first-run success dropping from 92%
-  to 74%. It now skips a transcript with no `assistant` record and reports the
-  count, as `doc_time.py` already did. Any future reader must do the same.
+  to 74%. It now picks the Claude or Codex parser from the records in the
+  transcript, and skips and counts any other format. Any future reader must
+  do the same.
+- **Zero recorded executions in a passing cell means a counting bug.**
+  `EXEC_RE` missed `brainsurgery --provider arena ... plan.yaml` and
+  `/usr/bin/time -f '...' python solution.py`, so ten `sol_eacl2027` cells
+  were undercounted and eight of them scored as first-run failures. Fixed
+  2026-12-20 and re-derived: first-run success for that agent went from 89%
+  to 96% in F and from 72% to 74% in B. No Claude record changed.
+  `audit_codex.py` cannot catch this, because it shares the pattern.
 - **`analyze.py` excludes the pilot namespaces in `EXCLUDED_AGENTS`.** Before
   that, `astra`'s two macOS pilot cells were silently pooled into the "all"
   rows, which read 361 runs instead of 360.
