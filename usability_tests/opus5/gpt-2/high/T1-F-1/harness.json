@@ -32,7 +32,7 @@
       "n": 1,
       "command": "cd /home/rootkidd/Projects/brainsurgery/usability_tests/opus5/gpt-2/high/T1-F-1 && cat > out/T1/run.sh <<'EOF'\n#!/bin/sh\n# Run T1 from the sandbox root: sh out/T1/run.sh\nset -e\nexec \"$(dirname \"$0\")/../../.venv/bin/python\" \"$(dirname \"$0\")/solution.py\"\nEOF\nchmod +x out/T1/run.sh && sh out/T1/run.sh",
       "message": "CHECK FAILED: drop/keep partition does not cover the input blocks exactly once",
-      "error_class": ""
+      "error_class": "failed_assertion"
     }
   ],
   "first_execution_success": false,

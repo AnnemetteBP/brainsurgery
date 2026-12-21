@@ -32,7 +32,7 @@
       "n": 3,
       "command": "sed -i \"s|  - assert: { writes: { of: 'base::h\\\\\\\\.\\\\\\\\d+\\\\\\\\.attn\\\\\\\\.c_attn\\\\\\\\.weight', ge: 1, lt: 2 } }|  - assert: { writes: { of: 'base::(?!h\\\\\\\\.\\\\\\\\d+\\\\\\\\.attn\\\\\\\\.c_attn\\\\\\\\.weight\\$)(?!lora_tmp\\\\\\\\.).*', lt: 1 } }|\" out/T5/plan.yaml && grep -n writes out/T5/plan.yaml && brainsurgery out/T5",
       "message": "FileNotFoundError: [Errno 2] No such file or directory: 'out/T5/model.safetensors.index.json'",
-      "error_class": ""
+      "error_class": "failed_assertion"
     }
   ],
   "first_execution_success": true,

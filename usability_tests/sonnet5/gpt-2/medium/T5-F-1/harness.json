@@ -32,7 +32,7 @@
       "n": 1,
       "command": "chmod +x out/T5/run.sh && ./out/T5/run.sh",
       "message": "FAILED: adapter targets missing base tensor: h.0.attn.c_attn",
-      "error_class": ""
+      "error_class": "failed_assertion"
     }
   ],
   "first_execution_success": false,

@@ -32,19 +32,19 @@
       "n": 1,
       "command": "rm -rf out/T5/*.safetensors out/T5/model.safetensors.index.json && .venv/bin/brainsurgery out/T5/plan.yaml 2>&1 | tail -80",
       "message": "(eval):1: no matches found: out/T5/*.safetensors",
-      "error_class": ""
+      "error_class": "other"
     },
     {
       "n": 3,
       "command": "rm -f out/T5/model.safetensors.index.json out/T5/*.safetensors && .venv/bin/brainsurgery out/T5/plan.yaml 2>&1 | tail -100",
       "message": "(eval):1: no matches found: out/T5/*.safetensors",
-      "error_class": ""
+      "error_class": "other"
     },
     {
       "n": 5,
       "command": "rm -f out/T5/model.safetensors.index.json out/T5/*.safetensors && .venv/bin/brainsurgery out/T5/plan.yaml 2>&1 | tail -100",
       "message": "(eval):1: no matches found: out/T5/*.safetensors",
-      "error_class": ""
+      "error_class": "other"
     }
   ],
   "first_execution_success": false,

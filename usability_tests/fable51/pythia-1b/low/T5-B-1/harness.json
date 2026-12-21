@@ -34,7 +34,7 @@
       "n": 3,
       "command": "cd /home/rootkidd/Projects/brainsurgery/usability_tests/fable51/pythia-1b/low/T5-B-1; sed -i \"s|from_b: 'lora::base_model\\\\\\\\.model\\\\\\\\.\\\\\\\\1\\\\\\\\.lora_A\\\\\\\\.weight'|from_b: 'lora::base_model.model.\\\\\\\\1.lora_A.weight'|\" out/T5/plan.yaml; grep -n from_b out/T5/plan.yaml; brainsurgery out/T5/plan.yaml",
       "message": "244 ['model-00001-of-00004.safetensors', 'model-00002-of-00004.safetensors', 'model-00003-of-00004.safetensors', 'model-00004-of-00004.safetensors']",
-      "error_class": ""
+      "error_class": "other"
     }
   ],
   "first_execution_success": true,

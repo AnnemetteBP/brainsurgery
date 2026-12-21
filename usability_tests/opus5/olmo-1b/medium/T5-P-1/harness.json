@@ -32,7 +32,7 @@
       "n": 1,
       "command": "time python out/T5/solution.py",
       "message": "python out/T5/solution.py  2,71s user 0,27s system 193% cpu 1,543 total",
-      "error_class": ""
+      "error_class": "crash"
     }
   ],
   "first_execution_success": false,

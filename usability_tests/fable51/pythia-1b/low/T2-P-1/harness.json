@@ -32,7 +32,7 @@
       "n": 1,
       "command": "mkdir -p out/T2 && cat > out/T2/solution.py <<'EOF'\n\"\"\"T2: remove attention head 5 from every layer of Pythia-1B (GPT-NeoX layout).\"\"\"\nimport os\nimport sys\n\nimport torch\nfrom safetensors.torch import load_file, save_file\n\nSRC = \"inputs/base/model.safetensors\"\nDST = \"out/T2/model.safetensors\"\nN_LAYER",
       "message": "CHECK FAILED: all tensors float16",
-      "error_class": ""
+      "error_class": "failed_assertion"
     }
   ],
   "first_execution_success": false,

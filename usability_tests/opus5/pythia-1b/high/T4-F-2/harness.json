@@ -34,7 +34,7 @@
       "n": 1,
       "command": "time .venv/bin/python out/T4/solution.py",
       "message": ".venv/bin/python out/T4/solution.py  3,97s user 1,10s system 270% cpu 1,873 total",
-      "error_class": ""
+      "error_class": "crash"
     }
   ],
   "first_execution_success": false,

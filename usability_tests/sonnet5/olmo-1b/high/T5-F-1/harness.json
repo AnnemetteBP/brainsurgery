@@ -32,7 +32,7 @@
       "n": 1,
       "command": "chmod +x out/T5/run.sh out/T5/solution.py\ncd /home/rootkidd/Projects/brainsurgery/usability_tests/sonnet5/olmo-1b/high/T5-F-1\ntime out/T5/run.sh",
       "message": "out/T5/run.sh  2,36s user 0,27s system 176% cpu 1,499 total",
-      "error_class": ""
+      "error_class": "crash"
     }
   ],
   "first_execution_success": false,

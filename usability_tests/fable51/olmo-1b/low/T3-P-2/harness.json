@@ -34,7 +34,7 @@
       "n": 1,
       "command": "mkdir -p out/T3 && cat > out/T3/solution.py <<'EOF'\n\"\"\"T3: mixed-precision sharded export of OLMo-1B-0724-hf.\"\"\"\nimport json\nimport os\nimport re\nimport sys\n\nimport torch\nfrom safetensors.torch import load_file, save_file\n\nBASE = \"inputs/base\"\nOUT = \"out/T3\"\nSHARD_BUDGET = 256 * 1024 * 1024  # 268,43",
       "message": "CHECK FAILED: shard model-00001-of-00010.safetensors exceeds budget: 412090368",
-      "error_class": ""
+      "error_class": "failed_assertion"
     }
   ],
   "first_execution_success": false,

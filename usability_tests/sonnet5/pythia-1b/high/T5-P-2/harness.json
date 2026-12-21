@@ -34,7 +34,7 @@
       "n": 1,
       "command": "python out/T5/solution.py",
       "message": "KeyError: \"Base checkpoint has no tensor named 'gpt_neox.layers.0.attention.query_key_value'\"",
-      "error_class": ""
+      "error_class": "failed_assertion"
     }
   ],
   "first_execution_success": false,

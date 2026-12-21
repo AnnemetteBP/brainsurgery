@@ -34,7 +34,7 @@
       "n": 2,
       "command": "rm -rf out/T5/*.safetensors out/T5/*.json && .venv/bin/brainsurgery out/T5/plan.yaml 2>&1 | tail -100",
       "message": "(eval):1: no matches found: out/T5/*.safetensors",
-      "error_class": ""
+      "error_class": "other"
     }
   ],
   "first_execution_success": true,

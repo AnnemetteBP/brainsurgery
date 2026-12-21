@@ -34,7 +34,7 @@
       "n": 2,
       "command": "cd out/T5 && sed -i \"s#from_b: 'lora::base_model\\\\\\\\.model\\\\\\\\.h\\\\\\\\.\\\\\\\\1\\\\\\\\.attn\\\\\\\\.c_attn\\\\\\\\.lora_A\\\\\\\\.weight'#from_b: 'lora::base_model.model.h.\\\\\\\\1.attn.c_attn.lora_A.weight'#; s#to: 'lora::delta_lin\\\\\\\\.\\\\\\\\1'#to: 'lora::delta_lin.\\\\\\\\1'#; s#to: 'base::__lora_delta\\\\\\\\.\\\\\\\\1'#to: 'base::_",
       "message": "FileNotFoundError: [Errno 2] No such file or directory: 'out/T5/model.safetensors.index.json'",
-      "error_class": ""
+      "error_class": "crash"
     }
   ],
   "first_execution_success": true,

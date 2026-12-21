@@ -32,7 +32,7 @@
       "n": 1,
       "command": "mkdir -p out/T5 && cat > out/T5/solution.py <<'EOF'\n\"\"\"T5: merge a PEFT LoRA adapter into Pythia-1B base weights and write a sharded\nsafetensors checkpoint. Plain torch + safetensors; no model instantiation.\"\"\"\nimport json\nimport os\nimport sys\n\nimport torch\nfrom safetensors import safe_open\nfrom saf",
       "message": "TypeError: unsupported operand type(s) for +: 'int' and 'list'",
-      "error_class": ""
+      "error_class": "other"
     }
   ],
   "first_execution_success": false,

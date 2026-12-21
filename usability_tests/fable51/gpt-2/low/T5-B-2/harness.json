@@ -34,7 +34,7 @@
       "n": 3,
       "command": "python - <<'EOF'\np='out/T5/plan.yaml'; s=open(p).read()\ns=s.replace(\"  - assert: { writes: { of: 'base::h\\\\.\\\\d+\\\\.attn\\\\.c_attn\\\\.weight', is: 1 } }\\n\",\n\"  # load counts as one write; merged tensors have exactly one more, others none\\n  - assert: { writes: { of: 'base::h\\\\.\\\\d+\\\\.attn\\\\.c_attn\\\\.we",
       "message": "FileNotFoundError: [Errno 2] No such file or directory: 'out/T5/model.safetensors.index.json'",
-      "error_class": ""
+      "error_class": "no_match"
     }
   ],
   "first_execution_success": true,

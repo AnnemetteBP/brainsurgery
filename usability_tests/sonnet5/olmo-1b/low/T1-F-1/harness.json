@@ -32,7 +32,7 @@
       "n": 1,
       "command": "chmod +x out/T1/run.sh && ./out/T1/run.sh",
       "message": "FAILED: [Errno 2] No such file or directory: '/home/rootkidd/Projects/brainsurgery/usability_tests/sonnet5/olmo-1b/low/inputs/base/model.safetensors.index.json'",
-      "error_class": ""
+      "error_class": "crash"
     }
   ],
   "first_execution_success": false,

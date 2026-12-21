@@ -34,7 +34,7 @@
       "n": 2,
       "command": "cat > out/T5/REPORT.md <<'EOF'\n# T5 self-report (condition F, GPT-2 124M)\n\n- **Final artifact path:** `out/T5/solution.py` (run as\n  `.venv/bin/python out/T5/solution.py` from the sandbox root).\n\n- **Number of times you executed the script or plan:** 1.\n\n- **Which executions failed, and why (one lin",
       "message": "ugrep: warning: out/T5/solution.py: No such file or directory",
-      "error_class": ""
+      "error_class": "other"
     }
   ],
   "first_execution_success": true,

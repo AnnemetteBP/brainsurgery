@@ -32,7 +32,7 @@
       "n": 1,
       "command": ".venv/bin/python out/T2/solution.py",
       "message": "FileNotFoundError: [Errno 2] No such file or directory: '/home/rootkidd/Projects/brainsurgery/usability_tests/sonnet5/olmo-1b/high/inputs/base/model.safetensors.index.json'",
-      "error_class": ""
+      "error_class": "crash"
     }
   ],
   "first_execution_success": false,

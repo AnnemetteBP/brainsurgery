@@ -34,7 +34,7 @@
       "n": 1,
       "command": "cat > out/T4/solution.py <<'EOF'\n\"\"\"T4: task-vector merge of two frozen-backbone fine-tunes into a Pythia-1B base.\n\nout[X] = base[X] + lam*(ft1[X]-base[X]) + lam*(ft2[X]-base[X])  for the 64 MLP tensors,\ncomputed in float32 against the *unmodified* base, cast back to float16.\nEverything else is copi",
       "message": "python out/T4/solution.py  19,05s user 21,29s system 444% cpu 9,077 total",
-      "error_class": ""
+      "error_class": "failed_assertion"
     }
   ],
   "first_execution_success": false,

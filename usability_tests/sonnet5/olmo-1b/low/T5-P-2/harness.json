@@ -34,7 +34,7 @@
       "n": 1,
       "command": "python out/T5/solution.py",
       "message": "FileNotFoundError: [Errno 2] No such file or directory: '/home/rootkidd/Projects/brainsurgery/usability_tests/sonnet5/olmo-1b/low/inputs/lora/adapter_config.json'",
-      "error_class": ""
+      "error_class": "crash"
     }
   ],
   "first_execution_success": false,
