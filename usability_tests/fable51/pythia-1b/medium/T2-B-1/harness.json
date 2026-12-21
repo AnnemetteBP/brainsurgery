@@ -27,8 +27,15 @@
   "session_id": "dc63fe4f-9b2a-4eb1-b583-21c500f44c76",
   "result_subtype": "success",
   "executions": 2,
-  "failed_executions": [],
-  "first_execution_success": true,
-  "executions_until_first_success": 1,
+  "failed_executions": [
+    {
+      "n": 1,
+      "command": "{\ncat <<'EOF'\n# T2: remove attention head 5 from every layer of Pythia-1B.\n# GPT-NeoX fused qkv: head h owns rows 768*h..768*h+767 (q|k|v inside).\n# Head 5 = rows 3840..4607 of query_key_value.{weight,bias}, columns 1280..1535 of dense.weight.\ninputs:\n  - model::inputs/base/model.safetensors\n\noutput",
+      "message": "TransformError: count.of matched zero tensors: model::pruned\\..*",
+      "error_class": "no_match"
+    }
+  ],
+  "first_execution_success": false,
+  "executions_until_first_success": 2,
   "final_text": "Done. The pruned checkpoint is at `out/T2/model.safetensors` with 244 tensors, produced by `out/T2/plan.yaml`, and the self-report is in `out/T2/REPORT.md`.\n\n**How the plan works**\n\n- For each of the 16 layers, three `concat` transforms rebuild the head-bearing tensors from two slices each: fused qkv weight and bias keep rows 0..3839 and 4608.., and the dense weight keeps columns 0..1279 and 1536... They land under temporary `pruned.<i>.*` names because destinations may not already exist.\n- The originals are then removed with three regex `delete` transforms, and three regex `move` transforms rename the temporaries back to the original names using a `\\1` capture.\n- The required checks are `assert` transforms after the moves: layer 0 qkv weight `[5376, 2048]`, qkv bias `[5376]`, dense weight `[2048, 1792]`, and a total count of 244. There are also preflight asserts on the input shapes and count, plus a check that no temporary tensors remain.\n\n**Executions: 2**\n\n- The first run failed on my own extra check, not a required one. A `count` assert with `is: 0` raises \"matched zero tensors\" rather than evaluating to zero, so it cannot express \"no leftovers\". Every edit and every required check had already passed and nothing was written.\n- I replaced it with `not: { exists: ... }` and the second run completed and saved the file.\n\nThe report notes two documentation gaps: the README does not say zero-match references are errors inside `count`, and the fact that `concat` sources must each resolve to one tensor is only stated in `help.txt`."
 }

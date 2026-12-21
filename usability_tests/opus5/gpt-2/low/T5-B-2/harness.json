@@ -29,8 +29,21 @@
   "is_error": false,
   "api_error_status": null,
   "executions": 3,
-  "failed_executions": [],
-  "first_execution_success": true,
-  "executions_until_first_success": 1,
+  "failed_executions": [
+    {
+      "n": 1,
+      "command": "cd /home/rootkidd/Projects/brainsurgery/usability_tests/opus5/gpt-2/low/T5-B-2; mkdir -p out/T5; cat > out/T5/plan.yaml <<'EOF'\ninputs:\n  - base::inputs/base/model.safetensors\n  - lora::inputs/lora/adapter_model.safetensors\n\ntransforms:\n  # B @ A  ->  [2304, 768]\n  - matmul:\n      from_a: 'lora::bas",
+      "message": "TransformError: matmul source_b missing:",
+      "error_class": "no_match"
+    },
+    {
+      "n": 2,
+      "command": "cd /home/rootkidd/Projects/brainsurgery/usability_tests/opus5/gpt-2/low/T5-B-2; .venv/bin/brainsurgery out/T5/plan.yaml 2>&1 | tail -25",
+      "message": "TransformError: count.of matched zero tensors: base::.*lora_.*",
+      "error_class": "no_match"
+    }
+  ],
+  "first_execution_success": false,
+  "executions_until_first_success": 3,
   "final_text": "Done. `out/T5/plan.yaml` merges the adapter and writes the sharded checkpoint.\n\nThe plan: `matmul` B@A per layer into `base::merge_tmp.<i>.prod`, assert 12 pairs, `permute [1,0]` (fan_in_fan_out), `scale_ by 2.0` (alpha/r), `add_` into `h.<i>.attn.c_attn.weight`, `delete` the intermediates, then the required asserts and `shard: 100MB` output.\n\nResult: 5 shards + index, 160 tensors, `wte.weight` alone in its own shard, all others \u2264100 MiB of tensor data; the 148 untouched tensors are bit-identical and the 12 merged ones match a hand-computed reference to <1e-6 relative error.\n\nTwo friction points, both recorded in `out/T5/REPORT.md`: `matmul`'s `from_b` is a rewrite of the `from_a` match (so no regex escapes there), and `assert count ... is: 0` can't express absence \u2014 the resolver errors on zero matches first, so the \"no `lora_`\" check became a negative-lookahead count of 160."
 }

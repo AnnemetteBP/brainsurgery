@@ -27,8 +27,15 @@
   "session_id": "1a52c1bf-4815-4c14-b320-320b548a20f1",
   "result_subtype": "success",
   "executions": 2,
-  "failed_executions": [],
-  "first_execution_success": true,
-  "executions_until_first_success": 1,
+  "failed_executions": [
+    {
+      "n": 1,
+      "command": "cd out/T2 && {\ncat <<'EOF'\ninputs:\n  - model::inputs/base/model.safetensors\noutput: { path: out/T2/model.safetensors, shard: false }\ntransforms:\nEOF\nfor i in $(seq 0 11); do\ncat <<EOF\n  # layer $i: drop head 5 (columns 320..383 of each q/k/v segment; rows 320..383 of c_proj)\n  - concat:\n      from: ",
+      "message": "PlanLoaderError: output.shard must be a non-empty string when provided",
+      "error_class": "crash"
+    }
+  ],
+  "first_execution_success": false,
+  "executions_until_first_success": 2,
   "final_text": "Done. The plan at `out/T2/plan.yaml` removes head 5 from all 12 layers and writes `out/T2/model.safetensors`.\n\n**Approach.** For each layer the plan concatenates the kept column slices of the fused qkv weight and bias and the kept row slices of the output projection into temporary names, deletes the originals, and moves the temporaries back to the original names. The concat transform only accepts single-tensor sources, so the per-layer block is repeated 12 times rather than written once with a pattern. The four required checks are assert transforms at the end of the plan.\n\n**Executions.** Two runs. The first failed at plan load because I wrote the shard option as a boolean, which the loader rejects. Dropping the key and using a file path gave a single unsharded file. The second run passed all asserts.\n\n**Verification.** Independent check of the output against the input:\n\n| Check | Result |\n|---|---|\n| Tensor count | 160 |\n| c_attn.weight / bias / c_proj.weight shapes on layer 0 | [768, 2112] / [2112] / [704, 768] |\n| Kept slices bit-equal to the source, untouched tensors bit-equal | yes |\n\nThe self-report is in `out/T2/REPORT.md`."
 }

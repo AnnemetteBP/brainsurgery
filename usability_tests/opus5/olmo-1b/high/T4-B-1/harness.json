@@ -27,8 +27,15 @@
   "session_id": "bccf0e34-1a1f-40eb-ac38-72c13b60e146",
   "result_subtype": "success",
   "executions": 2,
-  "failed_executions": [],
-  "first_execution_success": true,
-  "executions_until_first_success": 1,
+  "failed_executions": [
+    {
+      "n": 1,
+      "command": "time .venv/bin/brainsurgery out/T4/plan.yaml --summarize-path out/T4/summary.yaml 2>&1 | tail -40",
+      "message": "TransformError: count.of matched zero tensors: base::tv1\\..*",
+      "error_class": "no_match"
+    }
+  ],
+  "first_execution_success": false,
+  "executions_until_first_success": 2,
   "final_text": "Done. `out/T4/model.safetensors` is written \u2014 114 tensors, all F32, key set identical to the base.\n\n**The plan** (`out/T4/plan.yaml`, 38 transforms, three inputs aliased `base`/`ft1`/`ft2`):\n\n1. **Preconditions, before anything is touched.** Counts pin the partition of all three name sets: 114 total, 48 matching the exact `model.layers.<i>.mlp.{gate,up,down}_proj.weight` pattern, 66 matching `(?!.*\\.mlp\\..*).*`. Two `assert: equal` with `left: 'base::((?!.*\\.mlp\\..*).*)'`, `right: ft1::\\1` / `ft2::\\1` prove the 66 non-MLP tensors are bit-identical in all three *and* that those names exist in both fine-tunes. Shape/dtype spot checks on layer 0.\n2. **Both task vectors against the unmodified base.** `copy` each fine-tune's 48 MLP tensors into scratch names `base::tv1.<name>` / `base::tv2.<name>`, then `subtract_` the base out of them, then `scale_` by 0.4. Driving the subtraction from the base side (`from: base::<mlp>` \u2192 `to: base::tv1.\\1`) makes the run fail if a base MLP name is missing from a fine-tune; with 48 == 48 that closes the name-set equality for the MLPs.\n3. **Accumulate.** Only now `add_` both scaled deltas into the base \u2014 so neither delta is taken against an already-merged base.\n4. **Cleanup and output checks.** `delete` the scratch tensors, assert they are gone, assert 114 / 48 / 66 again, and re-run the non-MLP equality to confirm nothing outside the MLPs moved.\n\n**Executions: 2.** The first failed on my own `assert: { count: { of: base::tv1\\..*, is: 0 } }` \u2014 reference resolution raises `matched zero tensors` before `count` compares, so a count of zero is unsatisfiable; absence is `assert: { not: { exists: ... } }`, since `not` catches the error. No output was written on that run. The second passed all 38 transforms.\n\nSelf-report is in `out/T4/REPORT.md`. Note that I verified the output's key set, dtypes and shapes by reading the safetensors header in shell; the values themselves are only verified by the plan's own assertions, since `grade.py` isn't in "
 }

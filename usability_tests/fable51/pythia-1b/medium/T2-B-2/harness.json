@@ -29,8 +29,15 @@
   "is_error": false,
   "api_error_status": null,
   "executions": 2,
-  "failed_executions": [],
-  "first_execution_success": true,
-  "executions_until_first_success": 1,
+  "failed_executions": [
+    {
+      "n": 1,
+      "command": "{\necho \"inputs:\"\necho \"  - model::inputs/base/model.safetensors\"\necho \"\"\necho \"transforms:\"\necho \"  - assert: { count: { of: '.*', is: 244 } }\"\nfor i in $(seq 0 15); do\n  P=\"gpt_neox.layers.$i.attention\"\n  echo \"  # layer $i: drop head 5 (qkv rows 3840..4607, dense cols 1280..1535)\"\n  echo \"  - conc",
+      "message": "TransformError: count.of matched zero tensors: model::.*\\.pruned",
+      "error_class": "no_match"
+    }
+  ],
+  "first_execution_success": false,
+  "executions_until_first_success": 2,
   "final_text": "Done. The pruned checkpoint is at `out/T2/model.safetensors` with 244 tensors, and the plan and report are in `out/T2/`.\n\n**What the plan does** (`out/T2/plan.yaml`, 150 transforms):\n- For each of the 16 layers, it concatenates the two kept slices of the fused query/key/value weight and bias along dim 0, and the two kept column ranges of the dense weight along dim 1, into a temporary name. It then deletes the original and moves the temp back to the original name.\n- The four required checks are `assert` transforms placed before the output: the three layer-0 shapes and a count of exactly 244 tensors. An extra assert verifies no temporary names remain.\n\n**Executions:** 2. The first run failed only on my extra sanity assert, since `count` raises on a zero-match pattern instead of counting 0. All pruning steps and the four required checks had already passed and nothing was written. Replacing it with `not: exists` fixed it and the second run succeeded.\n\n**Pitfalls noted in the report:** `concat` needs exactly one tensor per source ref, so the plan is per-layer rather than pattern-driven, and it can only create new tensors, so keeping names needs a concat/delete/move triple."
 }

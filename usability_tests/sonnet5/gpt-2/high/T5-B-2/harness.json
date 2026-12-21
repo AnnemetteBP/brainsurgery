@@ -29,8 +29,15 @@
   "is_error": false,
   "api_error_status": null,
   "executions": 2,
-  "failed_executions": [],
-  "first_execution_success": true,
-  "executions_until_first_success": 1,
+  "failed_executions": [
+    {
+      "n": 1,
+      "command": ".venv/bin/brainsurgery out/T5/plan.yaml 2>&1 | tail -150",
+      "message": "TransformError: count.of matched zero tensors: base::merge_tmp\\..*",
+      "error_class": "no_match"
+    }
+  ],
+  "first_execution_success": false,
+  "executions_until_first_success": 2,
   "final_text": "Task complete. Summary:\n\n**Solution** \u2014 `out/T5/plan.yaml`:\n1. Preconditions assert 12 `lora_A`/`lora_B` pairs exist, correct base/adapter shapes, and 160 base tensors up front.\n2. Merge, batched over all 12 layers via regex-capture rewrite (`from_a` matches `lora_B`, `from_b`/`to` reuse its layer-index capture):\n   - `matmul`: `B @ A` \u2192 `[2304, 768]` intermediate\n   - `permute` with `order: [1, 0]` \u2192 transpose to `[768, 2304]` (Conv1D layout, since `fan_in_fan_out=true`)\n   - `scale` by `2.0` (`lora_alpha/r = 32/16`)\n   - `add_` in-place into `h.<i>.attn.c_attn.weight`\n3. `delete` all intermediate `merge_tmp.*` tensors.\n4. Post-checks: no leftover intermediates, no `lora_` tensors, `h.0.attn.c_attn.weight` shape `[768, 2304]`, exactly 160 tensors, dtype float32.\n5. `output: { path: out/T5, format: safetensors, shard: 100MB }`.\n\n**Run**: first execution failed on `assert: count: is: 0` (raises on zero matches rather than succeeding) \u2014 no output was written since it failed before the save stage. Fixed by switching to `not: { exists: ... } }`; second execution succeeded.\n\n**Verification** (independent Python check against the shards): 160 tensors across 5 shards (154 MB `wte.weight` alone in its own shard, rest \u2264100 MiB), max relative Frobenius error over the 12 merged weights = **0.0**, all 148 other tensors bit-exact, no `lora_` keys remain, correct shape/dtype.\n\n`out/T5/REPORT.md` written with the self-report."
 }

@@ -29,8 +29,15 @@
   "is_error": false,
   "api_error_status": null,
   "executions": 2,
-  "failed_executions": [],
-  "first_execution_success": true,
-  "executions_until_first_success": 1,
+  "failed_executions": [
+    {
+      "n": 1,
+      "command": "mkdir -p out/T4 && cat > out/T4/plan.yaml <<'EOF'\n# T4: task-vector merge of two frozen-backbone fine-tunes into the base.\n#   out[X] = base[X] + 0.4*(ft1[X] - base[X]) + 0.4*(ft2[X] - base[X])   for the 48 MLP tensors\n# Every write goes to the `base` alias, so `base` is the output model.\n\ninputs:\n ",
+      "message": "TransformError: count.of matched zero tensors: base::tv[12]\\..*",
+      "error_class": "no_match"
+    }
+  ],
+  "first_execution_success": false,
+  "executions_until_first_success": 2,
   "final_text": "The T4 merge is done and verified. The plan at `out/T4/plan.yaml` produced `out/T4/model.safetensors` with 114 tensors, and the self-report is at `out/T4/REPORT.md`.\n\n**How the plan works**\n\n- Preflight asserts check that all three checkpoints have 114 tensors, 48 MLP tensors each, and that the 66 non-MLP tensors of the base are bit-identical to the same names in ft1 and ft2. A negative-lookahead regex selects the non-MLP set, so a missing or renamed tensor also fails.\n- Task vectors are built against the unmodified base: copy each fine-tune's MLP tensors into temporary names on the base alias, subtract the base in place, then scale by 0.4. Both subtractions run before either addition.\n- The two scaled vectors are added in place to the base MLP tensors, the temporaries are deleted, and final asserts confirm 48 MLP tensors, 114 total, float32 dtype, no leftover temporaries, and unchanged shared tensors.\n\n**Executions**\n\n| Run | Result |\n|---|---|\n| 1 | Failed at the last assert. `count ... is: 0` cannot express \"nothing matches\" because it errors on zero matches. The merge had already completed. |\n| 2 | Passed. Replaced that check with `not: exists`. |\n\n**Independent spot check** (read-only) confirmed the key set matches all three inputs, shapes and dtypes match the base, the 66 unchanged tensors are identical to the base, and the 48 merged tensors have zero relative error against a direct recomputation.\n\nTwo documentation gaps noted in the report: whether the default provider supports the `writes` assert, and how the three-reference `add`/`subtract` rewrite `to` when the sources are patterns on different aliases."
 }

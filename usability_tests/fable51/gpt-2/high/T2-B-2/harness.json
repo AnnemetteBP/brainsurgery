@@ -29,8 +29,15 @@
   "is_error": false,
   "api_error_status": null,
   "executions": 2,
-  "failed_executions": [],
-  "first_execution_success": true,
-  "executions_until_first_success": 1,
+  "failed_executions": [
+    {
+      "n": 1,
+      "command": "time .venv/bin/brainsurgery out/T2/plan.yaml --no-summarize 2>&1 | tail -n 40; echo \"exit=${pipestatus[1]}\"; ls -la out/T2",
+      "message": "TransformError: count.of matched zero tensors: model::pruned\\..*",
+      "error_class": "no_match"
+    }
+  ],
+  "first_execution_success": false,
+  "executions_until_first_success": 2,
   "final_text": "Done. The pruned checkpoint is written at `out/T2/model.safetensors` with 160 tensors, and the plan and self-report are in `out/T2/`.\n\n**What the plan does** (`out/T2/plan.yaml`):\n- Sanity asserts on the input layout, then for each of the 12 layers three `concat` transforms rebuild the tensors from sliced source references: six column blocks for the fused query, key, value weight, six segments for its bias, and two row blocks for the output projection. Head 5 occupies indices 320 to 383 inside each 768-wide segment.\n- The results land under temporary names. Anchored regex `delete` transforms remove the originals, and one `move` with regex captures renames the temporaries back, leaving the key set unchanged.\n- The four required checks run as `assert` transforms before the write, followed by per-layer shape and dtype asserts for all 12 layers.\n\n**Executions:** 2. The first run failed on an optional extra check of my own, not a required one. A `count` assert with zero expected matches raises \"matched zero tensors\" before comparing, so it can never pass. The edit and the four required checks had already succeeded and nothing was written. I removed the redundant line and the second run completed cleanly.\n\n**Pitfalls noted in the report:** `concat` needs single-tensor sources so the plan is generated per layer, there is no in-place slice-replace transform so a temp-delete-move sequence is needed, and the docs do not state whether `shape` asserts accept multi-match patterns, so I avoided relying on that."
 }

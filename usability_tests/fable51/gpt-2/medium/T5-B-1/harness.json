@@ -31,13 +31,19 @@
   "executions": 3,
   "failed_executions": [
     {
+      "n": 1,
+      "command": "cat > out/T5/plan.yaml <<'EOF'\ninputs:\n  - base::inputs/base/model.safetensors\n  - lora::inputs/lora/adapter_model.safetensors\n\ntransforms:\n  # Required check: exactly 12 adapter pairs (12 A factors, 12 B factors).\n  - assert:\n      all:\n        - count: { of: 'lora::base_model\\.model\\.h\\.(\\d+)\\.att",
+      "message": "TransformError: matmul source_b missing:",
+      "error_class": "no_match"
+    },
+    {
       "n": 2,
       "command": "cd out/T5 && sed -i \"s#from_b: 'lora::base_model\\\\\\\\.model\\\\\\\\.h\\\\\\\\.\\\\\\\\1\\\\\\\\.attn\\\\\\\\.c_attn\\\\\\\\.lora_A\\\\\\\\.weight'#from_b: 'lora::base_model.model.h.\\\\\\\\1.attn.c_attn.lora_A.weight'#; s#to: 'lora::delta_lin\\\\\\\\.\\\\\\\\1'#to: 'lora::delta_lin.\\\\\\\\1'#; s#to: 'base::__lora_delta\\\\\\\\.\\\\\\\\1'#to: 'base::_",
       "message": "FileNotFoundError: [Errno 2] No such file or directory: 'out/T5/model.safetensors.index.json'",
       "error_class": "crash"
     }
   ],
-  "first_execution_success": true,
-  "executions_until_first_success": 1,
+  "first_execution_success": false,
+  "executions_until_first_success": 3,
   "final_text": "The T5 plan is complete and passed on the third execution.\n\n**What the plan does** (`out/T5/plan.yaml`): it loads the base and adapter under separate aliases, asserts exactly 12 A and 12 B adapter factors exist, computes B@A per layer with matmul, scales by 2 in place, transposes with permute to the Conv1D layout, adds into the base weights, deletes the intermediates, then asserts no tensor name contains `lora_`, the merged weight keeps shape and float32 dtype, and the alias has exactly 160 tensors. Output is written sharded at a 100MB budget.\n\n**Result:** 5 shards plus an index file mapping all 160 tensors. The embedding matrix landed alone in its own shard as required.\n\n**Failed executions:**\n- First run: matmul reported the A factor missing. The second operand and destination are literal rewrite templates of the first operand's regex match, so my escaped dots were kept verbatim.\n- Second run: the tool could not infer the output alias because the matmul intermediates were written to the adapter alias while later steps wrote to the base alias. Moving all scratch tensors onto the base alias fixed it.\n\nThe self-report is at `out/T5/REPORT.md` with these executions, pitfalls, and a note that the docs do not state explicitly that ternary transforms treat their second operand as a template rather than a pattern."
 }

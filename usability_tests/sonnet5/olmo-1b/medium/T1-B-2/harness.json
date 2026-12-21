@@ -29,8 +29,15 @@
   "is_error": false,
   "api_error_status": null,
   "executions": 2,
-  "failed_executions": [],
-  "first_execution_success": true,
-  "executions_until_first_success": 1,
+  "failed_executions": [
+    {
+      "n": 1,
+      "command": ".venv/bin/brainsurgery out/T1/plan.yaml 2>&1 | tail -80",
+      "message": "TransformError: count.of matched zero tensors:",
+      "error_class": "no_match"
+    }
+  ],
+  "first_execution_success": false,
+  "executions_until_first_success": 2,
   "final_text": "Task complete. Summary:\n\n- **Plan**: `out/T1/plan.yaml` \u2014 deletes blocks 2/6/10/14, then moves each surviving block's 7 tensors (via regex capture on the trailing path) from its old index to its new index in ascending old-index order (0/1 unchanged, 3\u21922, 4\u21923, 5\u21924, 7\u21925, 8\u21926, 9\u21927, 11\u21928, 12\u21929, 13\u219210, 15\u219211), which avoids destination collisions since each source's old slot is vacated before it's needed as a later target.\n- **Checks embedded as asserts**: preflight (16 blocks / 114 tensors), then post-transform \u2014 no tensor of blocks 12\u201315 remains (`not: exists`), exactly 12 `q_proj` blocks, and exactly 86 total tensors.\n- **Run**: `brainsurgery out/T1/plan.yaml` \u2014 2 executions; first failed because `assert.count` errors on a zero-match reference instead of comparing to 0, fixed by switching to `not: { exists: ... }`. Second run succeeded, wrote `out/T1/model.safetensors` (86 tensors).\n- **Verified independently**: layer indices are exactly 0\u201311 with 7 tensors each, `lm_head.weight`/`model.embed_tokens.weight` unchanged, and every renamed tensor is bit-exact (`torch.equal`) against its source block in `inputs/base`.\n- `out/T1/REPORT.md` written with the self-report."
 }

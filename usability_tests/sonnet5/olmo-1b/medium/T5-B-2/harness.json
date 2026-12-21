@@ -29,8 +29,15 @@
   "is_error": false,
   "api_error_status": null,
   "executions": 2,
-  "failed_executions": [],
-  "first_execution_success": true,
-  "executions_until_first_success": 1,
+  "failed_executions": [
+    {
+      "n": 1,
+      "command": ".venv/bin/brainsurgery out/T5/plan.yaml 2>&1 | tail -150",
+      "message": "TransformError: count.of matched zero tensors: base::.*lora_.*",
+      "error_class": "no_match"
+    }
+  ],
+  "first_execution_success": false,
+  "executions_until_first_success": 2,
   "final_text": "Task T5 is complete.\n\n**Solution** (`out/T5/plan.yaml`): loaded the base checkpoint and adapter as separate aliases, preflight-asserted the adapter has exactly 32 `lora_A`/`lora_B` pairs with the expected shapes, then for each layer/module:\n\n1. `matmul` computed `lora_B @ lora_A` into a scratch tensor `model.layers.<i>.<module>.delta.weight` (regex captures from `from_a` reused across `from_b` and `to`, spanning the `lora`\u2192`base` alias boundary \u2014 same mechanism as the doc pack's MoE-upcycling example).\n2. `scale_` multiplied the scratch tensor by `lora_alpha/r = 2`.\n3. `add_` folded it into the base weight in place.\n4. `delete` removed the scratch tensor so nothing but the 114 original names remain.\n\nFinal asserts check no `lora_`/`.delta.weight` names remain, the shape/dtype of a sample merged tensor, and the total tensor count is 114 (using `not: { exists: ... }` rather than `count: { is: 0 }`, since a zero-match reference raises before `count` gets to compare \u2014 that's the one iteration I needed).\n\nOutput was written sharded (`shard: 512MB`) to `out/T5/`.\n\n**Verification** (outside the plan, for my own confidence): recomputed `w + 2\u00b7(B@A)` for layer 0 `q_proj` in Python and diffed against the plan's output \u2014 relative error 0.0; confirmed an untouched tensor is bit-identical; confirmed 114 tensors total, no `lora` names in the output, and shard sizes respect the 512 MiB budget with the two >512 MB tensors alone in their own shards.\n\nWrote `out/T5/REPORT.md` with the self-report."
 }

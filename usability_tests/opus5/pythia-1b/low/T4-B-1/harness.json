@@ -27,8 +27,21 @@
   "session_id": "3ae62d96-74d0-4e9a-8a38-faaf15a11813",
   "result_subtype": "success",
   "executions": 3,
-  "failed_executions": [],
-  "first_execution_success": true,
-  "executions_until_first_success": 1,
+  "failed_executions": [
+    {
+      "n": 1,
+      "command": "cd /home/rootkidd/Projects/brainsurgery/usability_tests/opus5/pythia-1b/low/T4-B-1 && mkdir -p out/T4 && cat > out/T4/plan.yaml <<'EOF'\n# T4: task-vector merge of two fine-tunes into the base (lambda = 0.4).\n#\n#   out = base + L*(ft1-base) + L*(ft2-base)  ==  (1-2L)*base + L*ft1 + L*ft2\n#\n# with L =",
+      "message": "TransformError: equal failed: ft1::gpt_neox.layers.0.attention.masked_bias !=",
+      "error_class": "failed_assertion"
+    },
+    {
+      "n": 2,
+      "command": "python - <<'EOF'\np='out/T4/plan.yaml'; s=open(p).read()\ns=s.replace(\"\"\"            right: 'base::\\\\g<0>'\n            eps: 0.0\"\"\",\"\"\"            right: 'base::\\\\g<0>'\"\"\")\ns=s.replace(\"\"\"            right: 'ft1::\\\\g<0>'\n            eps: 0.0\"\"\",\"\"\"            right: 'ft1::\\\\g<0>'\"\"\")\ns=s.replace(\"bit-i",
+      "message": "TransformError: dtype failed: base::gpt_neox.layers.0.attention.bias has dtype",
+      "error_class": "failed_assertion"
+    }
+  ],
+  "first_execution_success": false,
+  "executions_until_first_success": 3,
   "final_text": "Done. `out/T4/model.safetensors` is written and `out/T4/plan.yaml` holds the whole edit.\n\n**Approach:** the plan loads all three checkpoints as aliases `base`/`ft1`/`ft2`, asserts the preconditions, then computes the merge in the algebraically equivalent form\n\n```\nbase + 0.4*(ft1-base) + 0.4*(ft2-base)  ==  0.2*base + 0.4*ft1 + 0.4*ft2\n```\n\nwhich sidesteps the ordering hazard entirely \u2014 neither task vector can be taken against an already-modified base. Float32 copies of the ft MLP tensors are created inside the `base` alias (so only one alias is written and output inference is unambiguous), `base`'s MLP tensors are cast to float32, scaled, accumulated, then cast back to float16 and the scratch tensors deleted.\n\n**Checks in the plan:** 244 tensors in each input, 64 MLP tensors in each, every non-MLP tensor of ft1/ft2 bit-identical to base, MLP names mapping one-to-one, exactly 64 scratch tensors created (= merged), and 244 float16-MLP tensors with the non-MLP set untouched at the end.\n\n**Three executions, two failures**, both my own assertions firing:\n1. `equal` with `eps: 0.0` computes `|left-right|`, and `attention.masked_bias` is `-inf`, giving NaN \u2014 dropping `eps` uses bit-exact `torch.equal`.\n2. The final dtype check covered all tensors, but `attention.bias` mask buffers are `uint8`, not float16 \u2014 narrowed to the merged tensors.\n\nIndependent verification of the output: 244 tensors, key set and dtypes match base, the 180 unchanged tensors bit-identical, worst relative Frobenius error over the merged tensors 2.4e-4 (limit 1e-3). Self-report is at `out/T4/REPORT.md`."
 }

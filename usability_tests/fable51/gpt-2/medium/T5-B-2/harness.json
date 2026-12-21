@@ -29,8 +29,15 @@
   "is_error": false,
   "api_error_status": null,
   "executions": 2,
-  "failed_executions": [],
-  "first_execution_success": true,
-  "executions_until_first_success": 1,
+  "failed_executions": [
+    {
+      "n": 1,
+      "command": "cd /home/rootkidd/Projects/brainsurgery/usability_tests/fable51/gpt-2/medium/T5-B-2; cat > out/T5/plan.yaml <<'EOF'\n# T5: merge a PEFT LoRA adapter (fan_in_fan_out=true) into GPT-2 Conv1D weights.\n# W[in,out] += (alpha/r) * (B @ A).T,  A:[r,in], B:[out,r]\ninputs:\n  - base::inputs/base/model.safetens",
+      "message": "TransformError: matmul source_b missing:",
+      "error_class": "no_match"
+    }
+  ],
+  "first_execution_success": false,
+  "executions_until_first_success": 2,
   "final_text": "Done. The merged, sharded checkpoint is in `out/T5/` and the plan and report are written.\n\n**What the plan does** (`out/T5/plan.yaml`):\n- Loads the base as alias `base` and the adapter as alias `lora`.\n- Asserts the adapter holds exactly 12 A and 12 B factors for `h.<i>.attn.c_attn`.\n- Computes `B @ A` per layer with `matmul`, transposes with `permute` `[1, 0]`, scales by 2 with `scale`, then folds it into the base weight with `add_`. All intermediates live under `base::tmp_merge.*`.\n- Asserts 12 deltas were built with shape `[768, 2304]` and float32, deletes the intermediates, then asserts no `lora_` or temp names remain, the c_attn shape is intact, and the count is 160.\n- Writes safetensors to `out/T5` with a 100MB shard budget.\n\n**Result:** 5 shards plus the index file, 160 tensors mapped. The embedding tensor sits alone in the last shard, and every other shard is under 100 MiB of tensor data.\n\n**Executions:** 2. The first failed because `from_b` in `matmul` is a rewrite template of the `from_a` match, not a regex, so escaped dots were taken literally. Using plain dots fixed it. This is recorded in `out/T5/REPORT.md`."
 }

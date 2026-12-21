@@ -27,8 +27,21 @@
   "session_id": "cb7ed576-64ae-405e-937a-c0b08ac79a82",
   "result_subtype": "success",
   "executions": 3,
-  "failed_executions": [],
-  "first_execution_success": true,
-  "executions_until_first_success": 1,
+  "failed_executions": [
+    {
+      "n": 1,
+      "command": "cd out/T2 && {\ncat <<'EOF'\ninputs:\n  - model::inputs/base\n\noutput:\n  path: out/T2/model.safetensors\n  format: safetensors\n\ntransforms:\n  - assert: { count: { of: '.*', is: 114 } }\n  - assert: { shape: { of: model.layers\\.(\\d+)\\.self_attn\\.[qkv]_proj\\.weight, is: [2048, 2048] } }\n  - assert: { shape:",
+      "message": "ParserError: while parsing a flow mapping",
+      "error_class": "crash"
+    },
+    {
+      "n": 2,
+      "command": "cd out/T2 && sed -i -E \"s/(of|target|from): (model[^,}]*\\[[^,}]*\\]|pruned[^,}]*|model\\\\\\\\\\.layers[^,}]*), /\\1: '\\2', /; s/(of|target|from): (model[^,}]*) \\}/\\1: '\\2' }/\" plan.yaml && sed -n 9,12p plan.yaml && sed -n '/delete/,$p' plan.yaml && cd ../.. && brainsurgery out/T2/plan.yaml 2>&1 | tail -15",
+      "message": "ParserError: while parsing a flow mapping",
+      "error_class": "crash"
+    }
+  ],
+  "first_execution_success": false,
+  "executions_until_first_success": 3,
   "final_text": "The task is complete. The plan at `out/T2/plan.yaml` ran successfully on the third execution and wrote `out/T2/model.safetensors`.\n\n**What the plan does**\n\n- Preflight asserts check the input has 114 tensors and every q/k/v/o projection is 2048 by 2048.\n- 64 explicit concat transforms, one per layer and projection, join rows 0..639 with 768..2047 for q, k and v, and the matching columns for o_proj, into temporary names under a `pruned.` prefix. Concat needs each source to resolve to exactly one tensor, so a regex-per-layer form was not possible.\n- A regex delete removes the 64 original projections, then a regex move renames the pruned tensors back to their original names.\n- The required shape checks on layer 0, plus regex shape checks over all layers, the 114-tensor count, and a check that no temporary tensors remain.\n\n**Executions**\n\n| Run | Result |\n|---|---|\n| 1 | YAML parse error: unquoted `[qkv]` regex read as a sequence |\n| 2 | Same error on two preflight asserts my quoting fix missed |\n| 3 | Success, all asserts passed |\n\n**Independent verification** with safetensors confirmed the output has the exact input key set, 114 tensors, and bit-exact values against the expected slices for all tensors. The self-report is in `out/T2/REPORT.md`."
 }

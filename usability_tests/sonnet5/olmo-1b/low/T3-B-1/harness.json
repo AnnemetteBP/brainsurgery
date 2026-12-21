@@ -27,8 +27,15 @@
   "session_id": "0649bd8a-d77a-473d-847f-800404a7a62d",
   "result_subtype": "success",
   "executions": 2,
-  "failed_executions": [],
-  "first_execution_success": true,
-  "executions_until_first_success": 1,
+  "failed_executions": [
+    {
+      "n": 1,
+      "command": ".venv/bin/python -c \"import torch\" 2>&1 | tail -5; which brainsurgery; brainsurgery out/T3/plan.yaml 2>&1 | tail -60",
+      "message": "TransformError: dtype failed: model::model.layers.0.mlp.down_proj.weight has",
+      "error_class": "failed_assertion"
+    }
+  ],
+  "first_execution_success": false,
+  "executions_until_first_success": 2,
   "final_text": "Task T3 is complete. Summary:\n\n- Plan: `out/T3/plan.yaml` \u2014 regex-based `cast_` transforms cast the 112 attention/MLP projection matrices to bfloat16 in place, with a battery of `assert` transforms (count/dtype checks matching every \"Required check\" in TASK.md) guarding correctness before output.\n- Ran successfully on the second attempt (first attempt used a structured-path pattern with an alternation capture that matched nothing for the mlp projections; switched to a plain anchored regex, which worked).\n- Output at `out/T3/`: 114 tensors total, sharded into 10 safetensors files + `model.safetensors.index.json`. `model.embed_tokens.weight` and `lm_head.weight` (412 MB each, float32) are alone in their own shards; the 112 bfloat16 projection tensors are packed 14-per-shard across 8 shards, each \u2264256 MiB of tensor data.\n- Wrote `out/T3/REPORT.md` with the self-report."
 }

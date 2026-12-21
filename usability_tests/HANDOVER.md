@@ -33,8 +33,8 @@ models rather than conditions: Opus 5 and Fable 5.1 raise none, Sonnet 5
 17.8%, gpt-5.6-sol 23.7%, each roughly flat across P, F and B. All 1080 cells
 passed the grader, so correctness does not separate the conditions either. The
 measures that do move are effort (a plan costs and takes about twice a Python
-script) and Claude first-run success, where condition B leads at 268/270
-against 260 for Python. Full tables and caveats are in `README.md`.
+script) and first-run success, where condition B is the lowest for every agent:
+258/360 against 348 for Python and 332 for free choice. Full tables and caveats are in `README.md`.
 
 ## 3. Reproducing the numbers
 
@@ -173,6 +173,16 @@ time cap, so `cap_hit` values are not directly comparable; the tier names are
   2026-12-20 and re-derived: first-run success for that agent went from 89%
   to 96% in F and from 72% to 74% in B. No Claude record changed.
   `audit_codex.py` cannot catch this, because it shares the pattern.
+- **An exit code of zero does not mean the artifact succeeded.** Claude often
+  ran `brainsurgery plan.yaml 2>&1 | tail -40`, which returns the exit code of
+  `tail`; `; ls` and `|| true` do the same. That hid 112 failed Claude
+  executions and reported condition-B
+  first-run success as 268/270 when it is 191/270, which reversed the
+  conclusion. Fixed 2026-12-21: `run_claude.py` also reads failures from the
+  output, ignores commands inside here-documents, and skips a run that zsh
+  never started because a cleanup glob was empty. No Codex record changed.
+  Calls where only a follow-up command failed are listed in
+  `execution_review.json`.
 - **`analyze.py` excludes the pilot namespaces in `EXCLUDED_AGENTS`.** Before
   that, `astra`'s two macOS pilot cells were silently pooled into the "all"
   rows, which read 361 runs instead of 360.

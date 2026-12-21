@@ -29,8 +29,15 @@
   "is_error": false,
   "api_error_status": null,
   "executions": 2,
-  "failed_executions": [],
-  "first_execution_success": true,
-  "executions_until_first_success": 1,
+  "failed_executions": [
+    {
+      "n": 1,
+      "command": "cat > out/T3/plan.yaml <<'EOF'\n# T3: mixed-precision export with sharding (GPT-2 124M)\n#\n# 1. cast the 48 projection matrices to bfloat16 (in place, names unchanged)\n# 2. delete the 12 causal-mask buffers h.<i>.attn.bias\n# 3. assert the required invariants before writing\n# 4. write out/T3/ as sharde",
+      "message": "TransformError: count.of matched zero tensors: model::h\\.\\d+\\.attn\\.bias",
+      "error_class": "no_match"
+    }
+  ],
+  "first_execution_success": false,
+  "executions_until_first_success": 2,
   "final_text": "Done. T3 is complete and verified.\n\n**Plan** (`out/T3/plan.yaml`): `cast_` the 48 projection matrices to bfloat16 via the full-match regex `h\\.\\d+\\.(attn\\.(c_attn|c_proj)|mlp\\.(c_fc|c_proj))\\.weight`, `delete` the 12 `h.<i>.attn.bias` buffers, then an `assert: all` block, then `output: { path: out/T3, shard: 64MB }`.\n\n**Required checks**, all encoded as asserts that run before the write:\n- `count` of the projection pattern is 48 + `dtype: bfloat16` on it, and `dtype: float32` on its complement (negative-lookahead regex) \u2014 together these pin all 148 dtypes, which is what \"exactly 48 are bfloat16\" means\n- `dtype` of `h.0.attn.c_attn.weight` is bfloat16; `dtype` of `wte.weight` is float32\n- `count` of `.*` is 148; `not: exists` on the buffer pattern\n\n**Runs**: 2 executions of the plan. The first failed \u2014 `count: { of: <buffer pattern>, is: 0 }` errors with \"matched zero tensors\" because an unmatched reference is a resolution error, not an empty set; swapped for `not: { exists: ... }`. Second run wrote the output.\n\n**Independent verification** (read-only, outside the plan): 148 tensors, 48 BF16 / 100 F32, index `weight_map` covers exactly the on-disk keys with correct shard assignment, shards 1\u20133 at 66.3/66.3/41.0 MB of tensor data (\u2264 64 MiB), `wte.weight` alone in shard 4, and every value bit-exact against `tensor.to(torch.bfloat16)` or the unchanged float32 source. Report written to `out/T3/REPORT.md`."
 }

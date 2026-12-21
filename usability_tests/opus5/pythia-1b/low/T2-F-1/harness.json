@@ -26,7 +26,7 @@
   "duration_api_ms": 43801,
   "session_id": "9132fd17-b926-4b95-9aa9-26fd36218ac9",
   "result_subtype": "success",
-  "executions": 2,
+  "executions": 1,
   "failed_executions": [],
   "first_execution_success": true,
   "executions_until_first_success": 1,
