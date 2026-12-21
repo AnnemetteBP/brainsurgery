@@ -29,8 +29,15 @@
   "is_error": false,
   "api_error_status": null,
   "executions": 2,
-  "failed_executions": [],
-  "first_execution_success": true,
-  "executions_until_first_success": 1,
+  "failed_executions": [
+    {
+      "n": 1,
+      "command": ".venv/bin/brainsurgery out/T2/plan.yaml --no-summarize 2>&1 | tail -20",
+      "message": "TransformError: count.of matched zero tensors: model::tmp\\..*",
+      "error_class": "no_match"
+    }
+  ],
+  "first_execution_success": false,
+  "executions_until_first_success": 2,
   "final_text": "Done. `out/T2/model.safetensors` is written and verified.\n\n**Approach** \u2014 for each of the 16 layers, head 5 is a single contiguous block in the GPT-NeoX interleaved qkv layout, so the edit is one contiguous row cut plus one column cut:\n\n1. `copy` the two keep-slices (`[:3840]` / `[4608:]` for qkv weight+bias, `[:, :1280]` / `[:, 1536:]` for `dense.weight`) to scratch names\n2. `delete` the original\n3. `concat` the pieces back onto the original name (dim 0 for qkv, dim 1 for dense)\n4. `delete` all scratch tensors, then the required `assert` shape/count checks\n\n**Executions: 2.** The first failed on an extra sanity check I'd added \u2014 `assert: count: { of: 'tmp\\..*', is: 0 }` \u2014 because a reference matching zero tensors raises before `count` is evaluated, so you can't assert absence that way. The surgery itself was already correct; I dropped that assert and the second run passed.\n\nIndependent verification (outside the plan): 244 keys identical, the three head-bearing tensors per layer bit-equal to the expected index-select, every other tensor bit-identical, float16 preserved."
 }

@@ -29,8 +29,21 @@
   "is_error": false,
   "api_error_status": null,
   "executions": 3,
-  "failed_executions": [],
-  "first_execution_success": true,
-  "executions_until_first_success": 1,
+  "failed_executions": [
+    {
+      "n": 1,
+      "command": "mkdir -p out/T1 && cat > out/T1/plan.yaml <<'EOF'\ninputs:\n  - model::inputs/base/model.safetensors\n\ntransforms:\n  # sanity: start from a 12-block checkpoint\n  - assert: { count: { of: 'h\\.\\d+\\.attn\\.c_attn\\.weight', is: 12 } }\n  - assert: { count: { of: '.*', is: 160 } }\n\n  # 1. drop blocks 2, 5, 8 ",
+      "message": "TransformError: count.of matched zero tensors: model::h\\.(2|5|8)\\..*",
+      "error_class": "no_match"
+    },
+    {
+      "n": 2,
+      "command": "cd out/T1 && python3 - <<'EOF'\nimport re\np=open('plan.yaml').read()\np=p.replace(\"\"\"  - assert: { count: { of: 'h\\\\.(2|5|8)\\\\..*', is: 0 } }\"\"\",\"\"\"  - assert: { not: { exists: { of: 'h\\\\.(2|5|8)\\\\..*' } } }\"\"\")\np=p.replace(\"\"\"  - assert: { count: { of: 'h\\\\.(9|10|11)\\\\..*', is: 0 } }\"\"\",\"\"\"  - assert",
+      "message": "PlanLoaderError: transform #3: exists must be a non-empty string reference or",
+      "error_class": "crash"
+    }
+  ],
+  "first_execution_success": false,
+  "executions_until_first_success": 3,
   "final_text": "Done. `out/T1/model.safetensors` is written with 121 tensors.\n\n**Approach** (`out/T1/plan.yaml`):\n1. Preconditions: 12 blocks, 160 tensors.\n2. `delete: { target: 'h\\.(2|5|8)\\..*' }` \u2014 removes all 39 tensors of blocks 2, 5, 8.\n3. Seven regex `move`s in **ascending new-index order** (3\u21922, 4\u21923, 6\u21924, 7\u21925, 9\u21926, 10\u21927, 11\u21928) with `to: 'h.N.\\1'`. Ascending order guarantees each destination index is already vacant, so no block can overwrite a survivor.\n4. Required checks as asserts: `not: exists 'h\\.(9|10|11)\\..*'`, `count: h\\.\\d+\\.attn\\.c_attn\\.weight is 9`, `count: '.*' is 121`, plus 117 block tensors and the 4 non-block tensors.\n\n**Verification**: key set equals the expected old\u2192new mapping exactly, and all 121 tensors match the input bit-exactly in value, shape and dtype.\n\n**3 executions, 2 failed** \u2014 both were assert-syntax discoveries, not surgery errors: `count: is: 0` is impossible (a zero-match reference raises \"matched zero tensors\"), and `exists` takes a bare reference string rather than an `of:` mapping. Report in `out/T1/REPORT.md`."
 }

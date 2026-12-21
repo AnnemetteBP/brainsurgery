@@ -27,8 +27,21 @@
   "session_id": "2e611e27-9333-4a56-8211-f11110fc642d",
   "result_subtype": "success",
   "executions": 3,
-  "failed_executions": [],
-  "first_execution_success": true,
-  "executions_until_first_success": 1,
+  "failed_executions": [
+    {
+      "n": 1,
+      "command": "./.venv/bin/brainsurgery out/T4/plan.yaml 2>&1 | tail -100",
+      "message": "PlanLoaderError: transform #8: unknown model alias: 'out'",
+      "error_class": "crash"
+    },
+    {
+      "n": 2,
+      "command": "./.venv/bin/brainsurgery out/T4/plan.yaml 2>&1 | tail -100",
+      "message": "TransformError: cannot infer output model uniquely; expected exactly one",
+      "error_class": "crash"
+    }
+  ],
+  "first_execution_success": false,
+  "executions_until_first_success": 3,
   "final_text": "Task T4 is complete:\n\n- **Plan:** `out/T4/plan.yaml` \u2014 verifies name/count parity and bit-exact equality of all 66 non-MLP tensors across `base`/`ft1`/`ft2`, then computes `out[X] = base[X] + 0.4*(ft1[X]-base[X]) + 0.4*(ft2[X]-base[X])` for the 48 MLP tensors against the *unmodified* base (via temp delta tensors that get deleted before saving), asserting the final tensor counts (114 total, 48 merged).\n- **Output:** `out/T4/model.safetensors`, 114 tensors, verified numerically to be an exact match to the formula (relative error 0.0) and non-MLP tensors bit-identical to base.\n- **Report:** `out/T4/REPORT.md` written, documenting the one failed execution (unregistered dynamic aliases) and the alias-ambiguity pitfall that followed."
 }

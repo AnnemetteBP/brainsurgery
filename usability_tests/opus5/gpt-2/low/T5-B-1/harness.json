@@ -27,8 +27,21 @@
   "session_id": "a895056d-b865-4d46-8da8-4b439e0e6840",
   "result_subtype": "success",
   "executions": 3,
-  "failed_executions": [],
-  "first_execution_success": true,
-  "executions_until_first_success": 1,
+  "failed_executions": [
+    {
+      "n": 1,
+      "command": ".venv/bin/brainsurgery out/T5/plan.yaml 2>&1 | tail -25",
+      "message": "TransformError: count.of matched zero tensors: model::.*lora_.*",
+      "error_class": "no_match"
+    },
+    {
+      "n": 2,
+      "command": "cd out/T5 && python3 - <<'EOF'\nimport re\ns=open('plan.yaml').read()\ns=s.replace(\"\"\"  - assert:\n      count: { of: 'model::.*lora_.*', is: 0 }\"\"\",\"\"\"  - assert:\n      not: { exists: { of: 'model::.*lora_.*' } }\"\"\")\nopen('plan.yaml','w').write(s)\nEOF\ncd ../.. && .venv/bin/brainsurgery out/T5/plan.yaml",
+      "message": "PlanLoaderError: transform #51: exists must be a non-empty string reference or",
+      "error_class": "crash"
+    }
+  ],
+  "first_execution_success": false,
+  "executions_until_first_success": 3,
   "final_text": "Done. The plan is at `out/T5/plan.yaml` and the sharded output is in `out/T5/`.\n\n**Approach** \u2014 two inputs (`model::` base, `lora::` adapter), and per layer 0..11:\n1. `matmul` `lora_B @ lora_A` \u2192 `model::tmpdelta.<i>.ba` `[2304, 768]`\n2. `permute order [1,0]` \u2192 `[768, 2304]` (the `fan_in_fan_out` transpose)\n3. `scale_ by 2.0` (alpha/r)\n4. `add_` into `model::h.<i>.attn.c_attn.weight`\n\nthen `delete model::tmpdelta\\..*` and the four required asserts. Keeping every write on the `model` alias makes the output alias unambiguous and means adapter tensors are never candidates for the output.\n\n**Result**: 5 shards + `model.safetensors.index.json`, 160 tensors, no `lora_`/intermediate names, `wte.weight` alone in its own shard.\n\nTwo failed executions along the way, both from assert syntax, not from the merge math:\n- `count: {of: ..., is: 0}` can't express emptiness \u2014 the resolver raises \"matched zero tensors\" before comparing. Replaced with `not: {exists: ...}`.\n- `exists` takes a bare reference string, not an `of:` mapping like the other operators.\n\nBoth are recorded in `out/T5/REPORT.md`. I did not run `grade.py` \u2014 it isn't present in this sandbox."
 }

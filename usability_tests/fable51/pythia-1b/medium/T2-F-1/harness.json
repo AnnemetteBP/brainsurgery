@@ -32,7 +32,7 @@
       "n": 1,
       "command": "python out/T2/solution.py && ls -la out/T2/",
       "message": "CHECK FAILED: all tensors must stay float16",
-      "error_class": ""
+      "error_class": "failed_assertion"
     }
   ],
   "first_execution_success": false,

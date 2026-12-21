@@ -27,8 +27,15 @@
   "session_id": "7872a026-3572-407b-90c7-61819dce2401",
   "result_subtype": "success",
   "executions": 2,
-  "failed_executions": [],
-  "first_execution_success": true,
-  "executions_until_first_success": 1,
+  "failed_executions": [
+    {
+      "n": 1,
+      "command": ".venv/bin/brainsurgery out/T1/plan.yaml 2>&1 | tail -30; echo EXIT=$?",
+      "message": "TransformError: count.of matched zero tensors:",
+      "error_class": "no_match"
+    }
+  ],
+  "first_execution_success": false,
+  "executions_until_first_success": 2,
   "final_text": "Done. `out/T1/model.safetensors` has 184 tensors and matches the spec bit-exactly (verified independently against the input: key set, shapes, dtypes and values all match the required renumbering).\n\n**Plan** (`out/T1/plan.yaml`): `delete` blocks 2/6/10/14 by escaped-dot pattern, then 10 `move`s in ascending old-index order (3\u21922 \u2026 15\u219211) using a capture-group rewrite, then the three required asserts.\n\n**Two executions**, one failure: `assert: { count: { of: ..., is: 0 } }` cannot express absence \u2014 `count.of` resolves its reference first and raises `matched zero tensors` before comparing. Swapped to `assert: { not: { exists: 'gpt_neox\\.layers\\.1[2-5]\\..*' } }`, whose payload is a bare tensor-ref rather than a `{ of: ... }` mapping.\n\nThe renumbering-collision hazard was handled by ordering moves ascending; `move` refuses existing destinations, so a wrong order would have failed loudly instead of silently overwriting. Self-report is in `out/T1/REPORT.md`."
 }

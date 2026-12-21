@@ -29,8 +29,15 @@
   "is_error": false,
   "api_error_status": null,
   "executions": 2,
-  "failed_executions": [],
-  "first_execution_success": true,
-  "executions_until_first_success": 1,
+  "failed_executions": [
+    {
+      "n": 1,
+      "command": ".venv/bin/brainsurgery out/T4/plan.yaml 2>&1 | tail -150",
+      "message": "TransformError: subtract destination missing:",
+      "error_class": "no_match"
+    }
+  ],
+  "first_execution_success": false,
+  "executions_until_first_success": 2,
   "final_text": "Task complete. Summary:\n\n- **Plan**: `out/T4/plan.yaml` \u2014 a BrainSurgery YAML plan that:\n  1. Asserts identical tensor counts (244) on `base`/`ft1`/`ft2`, identical MLP-tensor counts (64) on each, and bit-exact equality of every non-MLP tensor between `base`\u2194`ft1` and `base`\u2194`ft2` (via the negative-lookahead pattern from the README's own example) \u2014 these fail loudly if the frozen-backbone precondition doesn't hold.\n  2. Casts the 64 MLP tensors from each of `ft1`, `ft2`, `base` to float32 workspace copies, computes `d1 = ft1 - base` and `d2 = ft2 - base`, scales both by \u03bb=0.4, sums `base + d1 + d2` in float32, casts back to float16, and assigns the result into the original MLP tensor slots.\n  3. Deletes all scratch tensors and re-asserts the final tensor set is exactly 244 tensors with 64 still matching the MLP pattern.\n  4. Writes `out/T4/model.safetensors`.\n\n- **Execution**: ran twice. First attempt failed (`subtract`/`add` need an existing destination, not a new one \u2014 I'd misread the README's \"into existing destination(s)\" note). Fixed by cloning the destination via `copy` first, then using the in-place `subtract_`/`add_` variants. Second run succeeded, all assertions passed.\n\n- **Verification**: independently recomputed the expected result in Python \u2014 output has exactly 244 tensors, key sets match, all 180 unrelated tensors are bit-identical to base, and the 64 merged MLP tensors match the formula with **0.0 relative Frobenius error** (well inside the 1e-3 tolerance).\n\n- **Report**: written to `out/T4/REPORT.md` per the template."
 }

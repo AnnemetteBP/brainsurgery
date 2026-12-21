@@ -29,8 +29,21 @@
   "is_error": false,
   "api_error_status": null,
   "executions": 3,
-  "failed_executions": [],
-  "first_execution_success": true,
-  "executions_until_first_success": 1,
+  "failed_executions": [
+    {
+      "n": 1,
+      "command": "cd /home/rootkidd/Projects/brainsurgery/usability_tests/sonnet5/gpt-2/high/T4-B-2\n.venv/bin/brainsurgery out/T4/plan.yaml 2>&1 | tail -100",
+      "message": "TransformError: count.of matched zero tensors: base::_d1\\..*",
+      "error_class": "no_match"
+    },
+    {
+      "n": 3,
+      "command": "cd /home/rootkidd/Projects/brainsurgery/usability_tests/sonnet5/gpt-2/high/T4-B-2\n# sanity: confirm the \"shared tensor\" assert actually catches a tampered non-mlp tensor\n.venv/bin/python - <<'EOF'\nfrom safetensors.torch import save_file\nfrom safetensors import safe_open\nimport torch, shutil, os\n\nos.",
+      "message": "TransformError: equal failed: base::wte.weight != ft1::wte.weight",
+      "error_class": "failed_assertion"
+    }
+  ],
+  "first_execution_success": false,
+  "executions_until_first_success": 2,
   "final_text": "Task complete. Summary:\n\n- **`out/T4/plan.yaml`** \u2014 a BrainSurgery plan that:\n  1. Verifies the precondition first: same tensor count (160) and exactly 48 MLP tensors in each of `base`/`ft1`/`ft2`, then asserts every non-MLP tensor is bit-identical across all three (via `assert: equal` with a negative-lookahead regex `(?!h\\.\\d+\\.mlp\\.).+`, which combined with the count checks pins down both name and value equality) \u2014 aborts loudly otherwise.\n  2. Computes each task vector against the **unmodified** base (`ft1 - base`, `ft2 - base`) as scratch tensors under the `base` alias itself (so the output alias stays unambiguous with three inputs loaded), scales each by `lambda = 0.4`, then adds both into `base`'s own MLP tensors \u2014 avoiding the ordering hazard.\n  3. Deletes the scratch tensors and asserts the final tensor count is exactly 160.\n- Ran it (2 executions \u2014 the first attempt hit a tool quirk: `count` errors on zero matches even when asserting `is: 0`, fixed via `assert: not: exists`). The final run succeeded and produced `out/T4/model.safetensors` with 160 tensors.\n- Independently verified (outside the plan, just for my own check) against a NumPy/PyTorch recomputation: 0.0 relative error on the 48 merged tensors, bit-exact on the other 112.\n- **`out/T4/REPORT.md`** written with the required self-report fields."
 }

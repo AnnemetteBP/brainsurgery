@@ -1,0 +1,8 @@
+{
+  "fable51/pythia-1b/low/T5-B-1": {
+    "3": "the plan completed and wrote its output; the participant's own check snippet after it crashed"
+  },
+  "fable51/pythia-1b/medium/T5-F-1": {
+    "1": "the script completed and wrote its output; the participant's own check snippet after it crashed"
+  }
+}

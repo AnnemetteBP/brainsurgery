@@ -32,7 +32,7 @@
       "n": 1,
       "command": ".venv/bin/python out/T5/solution.py",
       "message": "adapter targets 'gpt_neox.layers.0.attention.query_key_value', not present in base checkpoint",
-      "error_class": ""
+      "error_class": "failed_assertion"
     }
   ],
   "first_execution_success": false,

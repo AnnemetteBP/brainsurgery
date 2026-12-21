@@ -27,8 +27,15 @@
   "session_id": "a2c29a7c-88af-4970-a136-b1f79580380a",
   "result_subtype": "success",
   "executions": 2,
-  "failed_executions": [],
-  "first_execution_success": true,
-  "executions_until_first_success": 1,
+  "failed_executions": [
+    {
+      "n": 1,
+      "command": "mkdir -p out/T5 && cat > out/T5/plan.yaml <<'EOF'\n# T5: merge a PEFT LoRA adapter into Pythia-1B base weights and export sharded.\ninputs:\n  - base::inputs/base/model.safetensors\n  - lora::inputs/lora/adapter_model.safetensors\n\ntransforms:\n  # Sanity on the inputs: exactly 16 A / 16 B factors, 244 ba",
+      "message": "TransformError: matmul source_b missing:",
+      "error_class": "no_match"
+    }
+  ],
+  "first_execution_success": false,
+  "executions_until_first_success": 2,
   "final_text": "Done. The LoRA merge is complete and verified.\n\n**What was built:** `out/T5/plan.yaml` loads the base and adapter under two aliases, computes each layer's `B @ A` with a single capture-based `matmul` into a temporary delta, scales the deltas by 2, upcasts the 16 base weights to float32, adds the deltas in place, casts back to float16, deletes the deltas, and asserts the required checks before writing. Output is sharded at 512 MiB into `out/T5/`.\n\n**Executions:** 2. The first failed because I wrote the matmul `from_b` reference with regex-escaped dots. In ternary transforms only `from_a` is a regex, while `from_b` and `to` are rewrite templates of its captures, so the backslashes were kept literally and no adapter A tensor matched. The second run passed all assertions and wrote the checkpoint.\n\n**Verification, read-only, outside the plan:**\n\n| Check | Result |\n|---|---|\n| Tensor count / key set | 244, identical to base |\n| Shapes and dtypes | all match base |\n| Unchanged tensors bit-exact | 228 of 228 |\n| Merged weights vs. fp16(W + 2\u00b7B@A) in fp32 | relative Frobenius error 0 |\n| Shards | 4 files, each under 536,870,912 bytes, index maps every tensor |\n\nThe self-report is at `out/T5/REPORT.md`, listing the one failed execution, the `from_b` template pitfall, and two documentation gaps: the ternary rewrite semantics are not explicit, and mixed-dtype behavior of `add_` is undocumented."
 }

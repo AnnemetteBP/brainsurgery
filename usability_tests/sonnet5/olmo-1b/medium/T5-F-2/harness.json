@@ -34,7 +34,7 @@
       "n": 1,
       "command": "chmod +x out/T5/run.sh && .venv/bin/python out/T5/solution.py",
       "message": "AssertionError: base checkpoint is missing model.model.layers.0.self_attn.q_proj.weight",
-      "error_class": ""
+      "error_class": "failed_assertion"
     }
   ],
   "first_execution_success": false,

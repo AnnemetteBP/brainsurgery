@@ -29,8 +29,15 @@
   "is_error": false,
   "api_error_status": null,
   "executions": 2,
-  "failed_executions": [],
-  "first_execution_success": true,
-  "executions_until_first_success": 1,
+  "failed_executions": [
+    {
+      "n": 1,
+      "command": "mkdir -p out/T4 && cat > out/T4/plan.yaml <<'EOF'\n# T4: task-vector merge of two fine-tunes into the base (lambda = 0.4)\ninputs:\n  - base::inputs/base/model.safetensors\n  - ft1::inputs/ft1/model.safetensors\n  - ft2::inputs/ft2/model.safetensors\n\ntransforms:\n  # ---- Step 1: verify layout and shared ",
+      "message": "TransformError: writes failed: base::h.0.attn.bias had writes=1, expected",
+      "error_class": "failed_assertion"
+    }
+  ],
+  "first_execution_success": false,
+  "executions_until_first_success": 2,
   "final_text": "Done. The merge is at `out/T4/model.safetensors` with 160 tensors, produced by `out/T4/plan.yaml`, and the self-report is at `out/T4/REPORT.md`.\n\n**What the plan does**\n\n- Verifies all three checkpoints have 160 tensors and 48 MLP tensors each, and that every non-MLP tensor is bit-identical between base and each fine-tune. That equality check also proves the names match.\n- Copies the fine-tunes' MLP tensors into scratch tensors on the base alias, subtracts the unmodified base from each, and scales by 0.4. Both task vectors exist before the base is touched.\n- Adds both scaled task vectors into the base, then deletes the scratch tensors.\n- Final asserts: 48 MLP tensors, exactly 160 tensors, float32, and write counters proving exactly the 48 MLP tensors were modified and nothing else.\n\n**Executions**\n\n| # | Result |\n|---|---|\n| 1 | Failed on my own write-count assert: loading counts as one write, so untouched tensors show writes=1, not 0 |\n| 2 | Passed, output written |\n\nAll verification and merge steps had already succeeded before the first run's failing assert. The fix was to require writes=1 for untouched tensors and writes=3 for merged ones."
 }

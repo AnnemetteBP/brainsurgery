@@ -29,8 +29,15 @@
   "is_error": false,
   "api_error_status": null,
   "executions": 2,
-  "failed_executions": [],
-  "first_execution_success": true,
-  "executions_until_first_success": 1,
+  "failed_executions": [
+    {
+      "n": 1,
+      "command": "mkdir -p out/T2 && {\ncat <<'EOF'\ninputs:\n  - model::inputs/base\n\noutput:\n  path: out/T2/model.safetensors\n  format: safetensors\n\ntransforms:\n  - assert: { count: { of: '.*', is: 114 } }\n  - assert: { count: { of: 'model\\.layers\\.\\d+\\.self_attn\\.(q|k|v|o)_proj\\.weight', is: 64 } }\nEOF\nfor i in $(seq ",
+      "message": "TransformError: count.of matched zero tensors: model::pruned\\..*",
+      "error_class": "no_match"
+    }
+  ],
+  "first_execution_success": false,
+  "executions_until_first_success": 2,
   "final_text": "Done. The plan at `out/T2/plan.yaml` ran successfully on the second attempt and wrote `out/T2/model.safetensors` with 114 tensors. The self-report is in `out/T2/REPORT.md`.\n\nHow the plan works:\n\n- **Slice and rebuild.** For each of the 16 layers, four `concat` transforms join rows 0..639 and 768..2047 of q/k/v (dim 0) and the same columns of o_proj (dim 1) into temporary `pruned.<i>.*` tensors. Concat needs one tensor per source reference, so the 64 entries were generated with a shell loop rather than one pattern.\n- **Rename back.** One regex `delete` removes the 64 originals, and one `move` with capture groups renames the pruned tensors to the original names.\n- **Checks.** Shape asserts for all four layer-0 projections, plus pattern-wide shape asserts for every layer, a check that no temporaries remain, and a count of exactly 114 tensors. The single-file output path disables sharding.\n\nThe one failed execution was my own extra check: `count` with `is: 0` raises on zero matches, so it was replaced with `not: exists`. No output was written by that attempt."
 }

@@ -27,8 +27,15 @@
   "session_id": "9c937d00-1576-4eba-9559-edcabbd8b638",
   "result_subtype": "success",
   "executions": 2,
-  "failed_executions": [],
-  "first_execution_success": true,
-  "executions_until_first_success": 1,
+  "failed_executions": [
+    {
+      "n": 1,
+      "command": "mkdir -p out/T4 && cat > out/T4/plan.yaml <<'EOF'\n# T4: task-vector merge of two fine-tunes into the OLMo-1B base (lambda = 0.4).\n# All writes go to the `base` alias so it is the output model.\ninputs:\n  - base::inputs/base\n  - ft1::inputs/ft1/model.safetensors\n  - ft2::inputs/ft2/model.safetensors\n\n",
+      "message": "TransformError: count.of matched zero tensors: base::tv[12]\\..*",
+      "error_class": "no_match"
+    }
+  ],
+  "first_execution_success": false,
+  "executions_until_first_success": 2,
   "final_text": "Done. The merge plan is at `out/T4/plan.yaml` and the merged checkpoint at `out/T4/model.safetensors` with 114 tensors.\n\n**How the plan works**\n\n- Step 1 asserts tensor counts of 114 in all three checkpoints, 48 MLP tensors in each, float32 dtypes, and that every non-MLP tensor of the base equals the same-named tensor in ft1 and ft2 via a negative-lookahead regex with a `\\g<0>` rewrite.\n- Step 2 copies each fine-tune's MLP tensors into scratch names under the base alias, subtracts the untouched base in place to get both task vectors, then asserts 48 scratch tensors per fine-tune.\n- Only then are the task vectors scaled by 0.4 and added into the base, so both deltas are taken against the unmodified base.\n- Step 3 deletes the scratch tensors and re-asserts 114 tensors, 48 MLP tensors, float32, and that non-MLP tensors are still identical to ft1.\n\n**Executions**\n\n| Run | Result |\n|---|---|\n| 1 | Failed at the last cleanup check. A `count ... is: 0` assertion raises on zero matches instead of counting 0. No output was written. |\n| 2 | Passed. Replaced that check with `not: exists`. Output written. |\n\nThe self-report is in `out/T4/REPORT.md`, and the executed summary is in `out/T4/summary.yaml`. Grading with `grade.py` was not run since it is not available inside the sandbox."
 }

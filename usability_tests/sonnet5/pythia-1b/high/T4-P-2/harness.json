@@ -34,7 +34,7 @@
       "n": 1,
       "command": "./.venv/bin/python out/T4/solution.py",
       "message": "FileNotFoundError: No such file or directory: \"/home/rootkidd/Projects/brainsurgery/usability_tests/sonnet5/pythia-1b/inputs/base/model.safetensors\"",
-      "error_class": ""
+      "error_class": "crash"
     }
   ],
   "first_execution_success": false,

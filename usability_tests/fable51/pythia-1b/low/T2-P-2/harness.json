@@ -34,7 +34,7 @@
       "n": 1,
       "command": "mkdir -p out/T2 && cat > out/T2/solution.py <<'EOF'\n\"\"\"T2: prune attention head 5 from every layer of Pythia-1B (GPT-NeoX layout).\"\"\"\nimport os\nimport sys\n\nimport torch\nfrom safetensors.torch import load_file, save_file\n\nHERE = os.path.dirname(os.path.abspath(__file__))\nSRC = os.path.join(HERE, \"..\"",
       "message": "AssertionError",
-      "error_class": ""
+      "error_class": "failed_assertion"
     }
   ],
   "first_execution_success": false,

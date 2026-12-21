@@ -64,9 +64,30 @@ EXEC_RE = re.compile(
     r"|(?:bash\s+|sh\s+)?(?:\./|\S*/)?run\.sh"
     r"|mergekit-\w+\s)"
 )
+# The body of a here-document is data (a script, a plan, REPORT.md), not commands.
+HEREDOC_RE = re.compile(r"(<<-?\s*(['\"]?)(\w+)\2[^\n]*\n).*?\n[ \t]*\3[ \t]*(?=\n|$)", re.DOTALL)
+# A pipe (`plan.yaml 2>&1 | tail`) or a following command hides the artifact's exit code,
+# so a call reported as successful still failed when its output carries one of these.
+FAILURE_RE = re.compile(
+    r"^.*Traceback \(most recent call last\).*$|^\s*(?:\w+\.)*\w*(?:Error|Exception): .*$"
+    r"|^(?:CHECK )?FAILED\b.*$|^ERROR\b.*$|^\S*python[0-9.]*: can't open file .*$|^\u256d\u2500 Error .*$",
+    re.MULTILINE)
+# zsh gives up on a whole `rm out/*.x && run` chain when the glob is empty: nothing ran.
+NOT_RUN_RE = re.compile(r"\s*(?:Exit code \d+\s*)?\S*:\d+: no matches found: [^\n]*\s*")
 DEFECT_WORDS = re.compile(
     r"\b(does not|doesn't|do not|don't|not (?:meet|satisfy|match|implement)|incorrect|wrong|bug|defect|"
     r"mistake|off[- ]by[- ]one|missing|violat)", re.IGNORECASE)
+
+
+def is_execution(command: str) -> bool:
+    """Whether a shell command runs the participant's artifact (see EXEC_RE)."""
+    return bool(EXEC_RE.search(HEREDOC_RE.sub(r"\1", command)))
+
+
+def hidden_failure(output: str) -> str | None:
+    """The last error line of an execution whose exit code reported success, or None."""
+    lines = [m.group(0).strip() for m in FAILURE_RE.finditer(output)]
+    return lines[-1][:300] if lines else None
 
 
 def now() -> str:
@@ -115,8 +136,8 @@ def summarise(events: list[dict]) -> dict:
                 if isinstance(block, dict) and block.get("type") == "tool_use":
                     tool_calls += 1
                     cmd = (block.get("input") or {}).get("command", "")
-                    if block.get("name") == "Bash" and EXEC_RE.search(cmd or ""):
-                        pending[block.get("id")] = {"n": len(executions) + 1, "command": cmd[:300]}
+                    if block.get("name") == "Bash" and is_execution(cmd or ""):
+                        pending[block.get("id")] = {"n": 0, "command": cmd[:300]}
                         executions.append(pending[block["id"]])
         elif ev.get("type") == "user":
             for block in content:
@@ -128,8 +149,14 @@ def summarise(events: list[dict]) -> dict:
                     text = str(text or "")
                     rec["is_error"] = bool(block.get("is_error"))
                     rec["message"] = text.strip().splitlines()[-1][:300] if text.strip() else ""
+                    if rec["is_error"] and NOT_RUN_RE.fullmatch(text):
+                        executions.remove(rec)
+                    elif not rec["is_error"] and (error := hidden_failure(text)):
+                        rec["is_error"], rec["message"] = True, error
     result = next((ev for ev in reversed(events) if ev.get("type") == "result"), {})
     usage = result.get("usage") or {}
+    for n, execution in enumerate(executions, 1):
+        execution["n"] = n
     failed = [e for e in executions if e.get("is_error")]
     first_ok_index = next((e["n"] for e in executions if e.get("is_error") is False), None)
     return {

@@ -29,8 +29,15 @@
   "is_error": false,
   "api_error_status": null,
   "executions": 2,
-  "failed_executions": [],
-  "first_execution_success": true,
-  "executions_until_first_success": 1,
+  "failed_executions": [
+    {
+      "n": 1,
+      "command": ".venv/bin/brainsurgery out/T1/plan.yaml 2>&1 | tail -80",
+      "message": "TransformError: count.of matched zero tensors: model::h\\.(9|10|11)\\..*",
+      "error_class": "no_match"
+    }
+  ],
+  "first_execution_success": false,
+  "executions_until_first_success": 2,
   "final_text": "Done. Summary:\n\n- Wrote `out/T1/plan.yaml`: deletes blocks 2/5/8, then renumbers survivors via regex-capture `move` transforms (`h\\.3\\.(.*)` \u2192 `h.2.\\1`, etc.) processed in increasing old-index order so each destination slot is already free when its move runs, then three `assert` checks (absence of blocks 9/10/11, exactly 9 `attn.c_attn.weight` matches, exactly 121 total tensors).\n- Ran it with `.venv/bin/brainsurgery out/T1/plan.yaml` \u2014 produced `out/T1/model.safetensors` with 121 tensors.\n- Independently verified against `inputs/base/model.safetensors`: all 121 output keys match the expected renumbered set exactly, and every tensor is bit-exact (`torch.equal`) with its source.\n- Wrote `out/T1/REPORT.md` with the self-report, noting the one failed execution (`count: is: 0` errors on zero matches; fixed with `not: { exists: ... }`)."
 }

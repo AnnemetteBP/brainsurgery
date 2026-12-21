@@ -29,8 +29,15 @@
   "is_error": false,
   "api_error_status": null,
   "executions": 2,
-  "failed_executions": [],
-  "first_execution_success": true,
-  "executions_until_first_success": 1,
+  "failed_executions": [
+    {
+      "n": 1,
+      "command": ".venv/bin/brainsurgery out/T2/plan.yaml 2>&1 | tail -20",
+      "message": "ScannerError: while scanning a double-quoted scalar",
+      "error_class": "crash"
+    }
+  ],
+  "first_execution_success": false,
+  "executions_until_first_success": 2,
   "final_text": "Done. `out/T2/model.safetensors` is written and verified.\n\n**Approach** (`out/T2/plan.yaml`, 250 transform lines, generated mechanically):\n1. 96 `copy` transforms with sliced sources cut the kept blocks into `tmp.<i>.*` \u2014 for `c_attn.weight` six column slices `[:, 0:320] \u2026 [:, 1920:2304]`, the same six ranges on the 1-D `c_attn.bias`, and two row slices `[0:320, :]`, `[384:768, :]` on `c_proj.weight`.\n2. `delete` the three originals per layer (destinations must not exist).\n3. `concat` the pieces back under the original names (`dim: 1` for the weight, `dim: 0` for bias and `c_proj`), then delete the temporaries.\n4. Four `assert`s: the three required shapes plus `count: {of: '.*', is: 160}`.\n\n**Runs:** 2 executions. The first failed on a YAML ScannerError \u2014 regex targets containing `\\.` were in double quotes; re-quoting them single fixed it. The second passed all asserts and wrote the file.\n\n**Independent check:** all 160 keys match the input key set, dtypes unchanged, the three head-bearing tensors per layer are bit-exact against a NumPy/torch index-based reference (`[768, 2112]`, `[2112]`, `[704, 768]`), and every other tensor is bit-identical to the input.\n\nReport written to `out/T2/REPORT.md`."
 }

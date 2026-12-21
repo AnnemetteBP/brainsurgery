@@ -32,7 +32,7 @@
       "n": 1,
       "command": "mkdir -p out/T2 && cat > out/T2/solution.py <<'EOF'\n\"\"\"T2: structured attention-head pruning for Pythia-1B.\n\nRemoves head 5 of 8 from every layer, at the checkpoint level.\n\nLayout facts this relies on (from TASK.md, verified by assertions below):\n  - query_key_value.weight is [6144, 2048], nn.Linear",
       "message": "AssertionError: gpt_neox.layers.0.attention.bias: dtype torch.uint8",
-      "error_class": ""
+      "error_class": "failed_assertion"
     }
   ],
   "first_execution_success": false,

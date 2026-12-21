@@ -28,7 +28,7 @@
   "result_subtype": "success",
   "is_error": false,
   "api_error_status": null,
-  "executions": 3,
+  "executions": 2,
   "failed_executions": [],
   "first_execution_success": true,
   "executions_until_first_success": 1,

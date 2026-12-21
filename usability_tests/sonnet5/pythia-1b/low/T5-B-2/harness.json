@@ -29,8 +29,39 @@
   "is_error": false,
   "api_error_status": null,
   "executions": 6,
-  "failed_executions": [],
-  "first_execution_success": true,
-  "executions_until_first_success": 1,
+  "failed_executions": [
+    {
+      "n": 1,
+      "command": "which brainsurgery; python -c \"import brainsurgery\" 2>&1 | tail -5; brainsurgery out/T5/plan.yaml 2>&1 | tail -80",
+      "message": "InterpolationKeyError: Interpolation key 'i' not found",
+      "error_class": "crash"
+    },
+    {
+      "n": 2,
+      "command": "brainsurgery out/T5/plan.yaml 2>&1 | tail -80",
+      "message": "PlanLoaderError: transform #3: missing model alias for structured reference",
+      "error_class": "crash"
+    },
+    {
+      "n": 3,
+      "command": "brainsurgery out/T5/plan.yaml 2>&1 | tail -100",
+      "message": "TransformError: matmul invalid regex rewrite from",
+      "error_class": "crash"
+    },
+    {
+      "n": 4,
+      "command": "brainsurgery out/T5/plan.yaml 2>&1 | tail -100",
+      "message": "TransformError: count.of matched zero tensors: base::.*lora_.*",
+      "error_class": "no_match"
+    },
+    {
+      "n": 5,
+      "command": "brainsurgery out/T5/plan.yaml 2>&1 | tail -100",
+      "message": "PlanLoaderError: transform #11: exists must be a non-empty string reference or",
+      "error_class": "crash"
+    }
+  ],
+  "first_execution_success": false,
+  "executions_until_first_success": 6,
   "final_text": "Task complete. Summary:\n\n- Wrote `out/T5/plan.yaml`: merges the Pythia-1B LoRA adapter (`scale = lora_alpha/r = 2`, `delta = B@A` in float32, cast to float16) into the 16 `query_key_value` weights, deletes intermediates, and writes a sharded safetensors checkpoint at `out/T5/` (512MB shard budget \u2192 4 shards, 244 tensors).\n- Plan includes all required `assert` checks (16 adapter pairs found, no `lora_` names left, layer-0 shape `[6144, 2048]`, exactly 244 output tensors), which run before saving.\n- Ran it with `brainsurgery out/T5/plan.yaml` \u2014 succeeded on the 5th attempt after working around API quirks (structured list refs can't carry an alias with multiple inputs; `matmul`'s `from_b`/`to` are rewrite templates, not independent regexes; `assert count` errors on zero matches so \"no lora_ left\" needed `not: exists`).\n- Verified independently: merged weight has 1.4e-4 relative Frobenius error vs. hand-computed expected value (well under the 1e-3 tolerance), unchanged tensors are bit-exact, tensor count is 244.\n- Wrote `out/T5/REPORT.md` with the self-report."
 }

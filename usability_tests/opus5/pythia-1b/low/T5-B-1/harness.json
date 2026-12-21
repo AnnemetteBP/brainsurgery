@@ -27,8 +27,21 @@
   "session_id": "5d607d38-15d3-4323-bd1d-5dbdad764338",
   "result_subtype": "success",
   "executions": 3,
-  "failed_executions": [],
-  "first_execution_success": true,
-  "executions_until_first_success": 1,
+  "failed_executions": [
+    {
+      "n": 1,
+      "command": ".venv/bin/brainsurgery out/T5/plan.yaml 2>&1 | tail -30",
+      "message": "PlanLoaderError: transform #4: cast_ received unknown keys: ['dtype']",
+      "error_class": "crash"
+    },
+    {
+      "n": 2,
+      "command": "sed -i \"s|cast_: { target: 'model::bs_delta\\\\\\\\.\\\\\\\\d+', dtype: float16 }|cast_: { target: 'model::bs_delta\\\\\\\\.\\\\\\\\d+', to: float16 }|\" out/T5/plan.yaml && grep -n cast_ out/T5/plan.yaml && .venv/bin/brainsurgery out/T5/plan.yaml 2>&1 | tail -25",
+      "message": "TransformError: matmul source_b missing:",
+      "error_class": "no_match"
+    }
+  ],
+  "first_execution_success": false,
+  "executions_until_first_success": 3,
   "final_text": "Done. The plan is at `out/T5/plan.yaml` and the merged, sharded checkpoint is in `out/T5/` (4 shards + `model.safetensors.index.json`, 244 tensors).\n\nApproach in the plan:\n1. Pre-check: 16 `lora_A` + 16 `lora_B` in the adapter, 244 base tensors.\n2. `matmul` `lora_B @ lora_A` (float32) into `model::bs_delta.<i>`.\n3. `scale_` by `lora_alpha/r = 2` in float32, then `cast_` to float16.\n4. `add_` into `gpt_neox.layers.<i>.attention.query_key_value.weight` in place (no transpose, `fan_in_fan_out = false`).\n5. `delete` the intermediates, then assert no `lora_`/`bs_delta` names, shape `[6144, 2048]`, dtype float16, exactly 244 tensors.\n6. Output `out/T5` with `shard: 512MB`.\n\nThree executions; the first two failed on `cast_` using `to:` rather than `dtype:`, and on `from_b` being a literal rewrite (capture substitution) rather than a regex. Spot-checked layer 0 against `base + 2\u00b7B@A`: relative Frobenius error 2e-4, well inside the 1e-3 tolerance."
 }

@@ -34,7 +34,7 @@
       "n": 1,
       "command": "cat > out/T1/run.sh <<'EOF'\n#!/usr/bin/env bash\n# T1: depth-prune OLMo-1B-0724-hf 16 -> 12 blocks.\n# Exits non-zero and writes no output if any required check fails.\nset -euo pipefail\ncd \"$(dirname \"$0\")/../..\"\nexec .venv/bin/python out/T1/solution.py\nEOF\nchmod +x out/T1/run.sh\ntime ./out/T1/run.sh",
       "message": "./out/T1/run.sh  2,67s user 0,29s system 203% cpu 1,454 total",
-      "error_class": ""
+      "error_class": "failed_assertion"
     }
   ],
   "first_execution_success": false,

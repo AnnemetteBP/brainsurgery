@@ -32,7 +32,7 @@
       "n": 1,
       "command": "python out/T5/solution.py",
       "message": "AssertionError: base tensor gpt_neox.layers.0.attention.query_key_value not found",
-      "error_class": ""
+      "error_class": "failed_assertion"
     }
   ],
   "first_execution_success": false,

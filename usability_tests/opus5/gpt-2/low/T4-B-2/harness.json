@@ -29,8 +29,15 @@
   "is_error": false,
   "api_error_status": null,
   "executions": 2,
-  "failed_executions": [],
-  "first_execution_success": true,
-  "executions_until_first_success": 1,
+  "failed_executions": [
+    {
+      "n": 1,
+      "command": "mkdir -p out/T4 && cat > out/T4/plan.yaml <<'EOF'\n# T4: task-vector merge of two GPT-2 fine-tunes, lambda = 0.4\n#   out[X] = base[X] + 0.4*(ft1[X]-base[X]) + 0.4*(ft2[X]-base[X])  for the 48 MLP tensors\n# All edits happen on the `base` alias so the output model is unambiguous.\ninputs:\n  - base::inpu",
+      "message": "TransformError: count.of matched zero tensors: base::tv\\d\\..+",
+      "error_class": "no_match"
+    }
+  ],
+  "first_execution_success": false,
+  "executions_until_first_success": 2,
   "final_text": "Done. `out/T4/model.safetensors` written (160 tensors, 48 MLP merged).\n\n**Plan** (`out/T4/plan.yaml`), all edits kept on the `base` alias so the output model is unambiguous:\n\n1. **Verification first** \u2014 one `assert: all` block: 160 tensors and 48 MLP tensors in each of the three checkpoints, plus `equal` on `'base::(?!h\\.\\d+\\.mlp\\.).+'` \u2192 `'ft1::\\g<0>'` / `ft2` (eps 0) and the reverse direction, so any renamed or differing non-MLP tensor aborts before anything is touched.\n2. **Both task vectors staged against the unmodified base**: `copy` the ft1/ft2 MLP tensors to scratch names `base::tv1.<name>` / `tv2.<name>`, assert 48 of each (the \"exactly 48 merged\" check), then `subtract_` the base from *both* before any write to the base, `scale_` both by 0.4, then two `add_` into the base MLP tensors.\n3. `delete` the scratch tensors; final asserts: 160 tensors, MLP dtype float32.\n\nTwo executions. The first failed on an extra assert of mine \u2014 `count: {is: 0}` as an \"scratch is gone\" check \u2014 because reference resolution errors on zero matches rather than counting zero; removing it left the run clean.\n\nSpot check against a directly computed reference: relative error exactly 0 on `h.3.mlp.c_fc.weight`, dtype float32, and all 112 non-MLP tensors bit-identical to the base. Self-report is in `out/T4/REPORT.md`."
 }

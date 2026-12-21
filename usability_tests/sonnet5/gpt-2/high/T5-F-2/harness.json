@@ -34,7 +34,7 @@
       "n": 1,
       "command": "chmod +x out/T5/run.sh out/T5/solution.py && ./out/T5/run.sh",
       "message": "adapter targets 'h.0.attn.c_attn', which is not in the base checkpoint",
-      "error_class": ""
+      "error_class": "failed_assertion"
     }
   ],
   "first_execution_success": false,

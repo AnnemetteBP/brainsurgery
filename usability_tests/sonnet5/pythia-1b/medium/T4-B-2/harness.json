@@ -34,13 +34,13 @@
       "n": 1,
       "command": ".venv/bin/brainsurgery /tmp/bstest/plan.yaml",
       "message": "PlanLoaderError: transform #0: unknown model alias: 'work'",
-      "error_class": ""
+      "error_class": "crash"
     },
     {
       "n": 2,
       "command": "cd /tmp/bstest && cat > plan.yaml <<'EOF'\ntransforms:\n  - prefixes: { mode: add, alias: work }\n  - zeroes: { target: work::a.1, shape: [2] }\n  - zeroes: { target: work::a.2, shape: [2] }\n  - zeroes: { target: work::b.1, shape: [2] }\n  - zeroes: { target: work::b.2, shape: [2] }\n  - fill_: { target: ",
       "message": "position 4",
-      "error_class": ""
+      "error_class": "crash"
     }
   ],
   "first_execution_success": false,

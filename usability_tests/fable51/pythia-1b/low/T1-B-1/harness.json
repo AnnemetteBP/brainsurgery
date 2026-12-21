@@ -27,8 +27,15 @@
   "session_id": "013d6e08-1704-4fc3-8e00-09b0b8b8ad6b",
   "result_subtype": "success",
   "executions": 2,
-  "failed_executions": [],
-  "first_execution_success": true,
-  "executions_until_first_success": 1,
+  "failed_executions": [
+    {
+      "n": 1,
+      "command": "mkdir -p out/T1 && cat > out/T1/plan.yaml <<'EOF'\ninputs:\n  - name: base\n    path: inputs/base/model.safetensors\n\ntransforms:\n  # 1. Remove blocks 2, 6, 10, 14 entirely (escaped dots, anchored by full match).\n  - delete: { target: 'gpt_neox\\.layers\\.(2|6|10|14)\\..*' }\n  - assert: { not: { exists: 'g",
+      "message": "PlanLoaderError: each inputs entry must be a non-empty string",
+      "error_class": "crash"
+    }
+  ],
+  "first_execution_success": false,
+  "executions_until_first_success": 2,
   "final_text": "Done. The plan at `out/T1/plan.yaml` ran successfully on the second execution and wrote `out/T1/model.safetensors`.\n\nWhat the plan does:\n- Deletes all tensors of blocks 2, 6, 10, 14 with one anchored regex, then asserts none remain.\n- Renumbers the surviving blocks with ten `move` transforms in ascending source order, so each destination index is already vacant and no collision is possible.\n- Asserts the required checks: no block index 12 or higher exists, exactly 12 query_key_value weights, 180 block tensors, 184 tensors total, and the 4 non-block tensors present.\n\nIndependent check of the written file confirms 184 tensors with block indices 0 through 11.\n\nExecutions: 2. The first failed at plan parse time because I wrote `inputs` as a name/path mapping instead of the `alias::path` string form the README documents. No output was written by that attempt. `out/T1/REPORT.md` records this along with the pitfalls."
 }

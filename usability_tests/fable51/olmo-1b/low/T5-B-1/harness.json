@@ -27,8 +27,15 @@
   "session_id": "d7dbe6fb-d6f6-475d-bac4-7dbe1b972ab9",
   "result_subtype": "success",
   "executions": 2,
-  "failed_executions": [],
-  "first_execution_success": true,
-  "executions_until_first_success": 1,
+  "failed_executions": [
+    {
+      "n": 1,
+      "command": "mkdir -p out/T5 && cat > out/T5/plan.yaml <<'EOF'\ninputs:\n  - base::inputs/base\n  - lora::inputs/lora/adapter_model.safetensors\n\ntransforms:\n  # Sanity: the adapter holds exactly 32 A/B pairs for q_proj/v_proj, base has 114 tensors.\n  - assert:\n      all:\n        - count: { of: 'lora::base_model\\.mo",
+      "message": "TransformError: matmul source_b missing:",
+      "error_class": "no_match"
+    }
+  ],
+  "first_execution_success": false,
+  "executions_until_first_success": 2,
   "final_text": "Done. The merged checkpoint is in `out/T5/` with 114 tensors across 10 shards and an index file, and the plan is at `out/T5/plan.yaml`.\n\nWhat the plan does:\n- Loads the sharded base as alias `base` and the adapter as alias `lora`.\n- Asserts the adapter holds exactly 32 A and 32 B factors and the base has 114 tensors.\n- Computes B @ A per layer and module with a regex `matmul` into a temporary tensor in the base alias, asserts 32 results of shape 2048 by 2048, scales them by 2 in place, and adds them into the base weights without transposition.\n- Deletes the intermediates, then asserts before writing that no name contains `lora_` or the intermediate suffix, that layer 0 q_proj is still 2048 by 2048 and float32, and that the tensor count is 114.\n- Writes sharded safetensors with a 512 MiB budget, so the two 412 MB embedding and head tensors sit alone in their shards.\n\nExecutions: 2. The first failed with a no-match error because I wrote the `from_b` reference with regex escapes. In ternary transforms only `from_a` is a regex, while `from_b` and `to` are rewrite templates. Removing the escapes fixed it. This and the alias-inference constraint are recorded in `out/T5/REPORT.md`."
 }

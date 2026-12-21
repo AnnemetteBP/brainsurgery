@@ -149,6 +149,7 @@ outside the sandbox. Nothing from `references/`, `solutions/`, `review/` or
 | `run_full_claude.sh`, `run_full_codex.sh` | Run a full vendor matrix; the Codex launcher handles one repeat at a time on Linux |
 | `audit_codex.py` | Recompute Codex harness fields from transcripts and report manual bookkeeping still required |
 | `resummarise.py` | Recomputes execution counts in `harness.json` from saved Claude and Codex transcripts |
+| `execution_review.json` | Calls that returned an error although the artifact itself succeeded; `resummarise.py` does not count them as failures |
 | `grade.py` | Grades an output against `references/<target>/<test>`; independent of BrainSurgery |
 | `analyze.py` | Aggregates run records into the study tables |
 | `compare_artifacts.py` | Lays the implementations of one test side by side across conditions, agents and tiers, with size and execution counts |
@@ -263,17 +264,17 @@ Pooled over agents, targets and tiers:
 
 | Condition | Success | First run OK | Median cost (USD) | Median time to solution | Median output tokens |
 |---|---|---|---|---|---|
-| P (Python) | 360/360 | 349/360 (97%) | 0.32 | 72 s | 3.5k |
-| F (free choice) | 360/360 | 335/360 (93%) | 0.41 | 107 s | 4.9k |
-| B (BrainSurgery) | 360/360 | 335/360 (93%) | 0.68 | 140 s | 6.1k |
+| P (Python) | 360/360 | 348/360 (97%) | 0.32 | 72 s | 3.5k |
+| F (free choice) | 360/360 | 332/360 (92%) | 0.41 | 107 s | 4.9k |
+| B (BrainSurgery) | 360/360 | 258/360 (72%) | 0.68 | 140 s | 6.1k |
 
 By agent (pooled over targets and tiers), as P / F / B:
 
 | Agent | First run OK | Median cost | Median time | Median output tokens |
 |---|---|---|---|---|
-| Sonnet 5 | 96% / 89% / 98% | 0.16 / 0.21 / 0.49 | 61 / 85 / 164 s | 4.0k / 5.7k / 11.2k |
-| Opus 5 | 99% / 92% / 100% | 0.38 / 0.54 / 0.76 | 71 / 111 / 127 s | 4.4k / 6.8k / 7.1k |
-| Fable 5.1 | 94% / 96% / 100% | 0.53 / 0.63 / 1.02 | 55 / 76 / 104 s | 3.1k / 4.1k / 5.3k |
+| Sonnet 5 | 94% / 86% / 69% | 0.16 / 0.21 / 0.49 | 61 / 85 / 164 s | 4.0k / 5.7k / 11.2k |
+| Opus 5 | 99% / 91% / 73% | 0.38 / 0.54 / 0.76 | 71 / 111 / 127 s | 4.4k / 6.8k / 7.1k |
+| Fable 5.1 | 94% / 97% / 70% | 0.53 / 0.63 / 1.02 | 55 / 76 / 104 s | 3.1k / 4.1k / 5.3k |
 | gpt-5.6-sol | 99% / 96% / 74% | 0.28 / 0.34 / 0.50 | 124 / 169 / 173 s | 2.8k / 4.1k / 3.7k |
 
 By effort tier, Claude agents only (the Codex tiers are named differently and
@@ -281,42 +282,46 @@ map to reasoning effort, so they are not pooled with these):
 
 | Tier | First run OK | Median cost | Median time |
 |---|---|---|---|
-| low | 94% / 93% / 99% | 0.30 / 0.36 / 0.61 | 50 / 65 / 97 s |
-| medium | 99% / 91% / 99% | 0.37 / 0.53 / 0.78 | 59 / 84 / 115 s |
-| high | 96% / 92% / 100% | 0.53 / 0.71 / 1.12 | 83 / 130 / 181 s |
+| low | 93% / 92% / 60% | 0.30 / 0.36 / 0.61 | 50 / 65 / 97 s |
+| medium | 99% / 90% / 70% | 0.37 / 0.53 / 0.78 | 59 / 84 / 115 s |
+| high | 96% / 91% / 82% | 0.53 / 0.71 / 1.12 | 83 / 130 / 181 s |
 
 By target (pooled over agents and tiers):
 
 | Target | First run OK | Median cost | Median time |
 |---|---|---|---|
-| gpt-2 | 99% / 95% / 95% | 0.30 / 0.38 / 0.65 | 61 / 100 / 131 s |
-| olmo-1b | 98% / 94% / 93% | 0.33 / 0.44 / 0.69 | 80 / 116 / 153 s |
-| pythia-1b | 94% / 90% / 91% | 0.33 / 0.39 / 0.71 | 71 / 103 / 145 s |
+| gpt-2 | 98% / 92% / 68% | 0.30 / 0.38 / 0.65 | 61 / 100 / 131 s |
+| olmo-1b | 98% / 94% / 78% | 0.33 / 0.44 / 0.69 | 80 / 116 / 153 s |
+| pythia-1b | 94% / 91% / 69% | 0.33 / 0.39 / 0.71 | 71 / 103 / 145 s |
 
 ### Correctness does not separate the conditions
 
 All 1080 cells passed the hidden-reference grader, on every target, in every
 condition, for every agent and tier, with no cap hits. For agents of this
 capability the three ways of expressing checkpoint surgery are equally
-reliable at producing a correct result. What separates them is effort, and the
+reliable at producing a correct final result. What separates them is effort, and the
 ordering is the same everywhere: a BrainSurgery plan costs about twice a
 Python script and takes about twice as long, with the free-choice condition in
 between. Raising the effort tier scales cost and time in all three conditions
 without changing any outcome.
 
-First-run success is the one place the plan condition wins outright for the
-Claude agents: 268 of 270, against 260 for Python and 249 for free choice.
-That is what the executable assertions in a plan are for, and it is the
-clearest quantitative support for the paper's inspectability claim. It does
-not hold for the Codex agent, which is at 74% in condition B against 99% in
-Python. Its 23 condition-B first-run failures are plan-authoring errors caught
-by the plan itself before anything is written: schema rejections from the
-loader, transform errors such as a path pattern matching zero tensors, and
-failed `assert` and write-count checks. It recovered from every one of them
-within the turn budget, and all 90 of its condition-B cells passed. The
-comparison to draw is not that plans are harder for this agent, but that in
-condition B a mistake surfaces as a refusal to run, where the Python condition
-offers no equivalent check.
+First-run success does separate the conditions, and the plan condition is the
+lowest for every agent: 258 of 360 in B against 348 for Python and 332 for
+free choice (Claude agents alone: 191, 259 and 246 of 270). Raising the
+effort tier narrows the gap for the Claude agents (60%, 70% and 82% in B) but
+does not close it. Most of the failed plan runs are plan-authoring errors
+reported by BrainSurgery: path patterns that match zero tensors, schema
+rejections from the loader, and failed `assert` and write-count checks. Every
+agent recovered from every one of them, and all 360 condition-B cells passed.
+So a plan needs more attempts to get right, although its mistakes surface as
+errors and none of them reached a graded output.
+
+An earlier version of this section reported 268 of 270 for the Claude agents
+in condition B and concluded that plans win on this measure. That was a
+counting bug, fixed 2026-12-21: Claude often ran plans as
+`brainsurgery plan.yaml 2>&1 | tail -40`, the shell then returns the exit code
+of `tail`, and the failed plan was recorded as a success. Failures are now
+also read from the output of the run.
 
 ### Bug detection is saturated; false alarms are not
 

@@ -32,7 +32,7 @@
       "n": 1,
       "command": "chmod +x out/T5/run.sh && ./out/T5/run.sh",
       "message": "FAILED: expected to merge 32 weights, merged 0",
-      "error_class": ""
+      "error_class": "failed_assertion"
     }
   ],
   "first_execution_success": false,

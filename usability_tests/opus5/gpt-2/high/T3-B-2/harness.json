@@ -29,8 +29,15 @@
   "is_error": false,
   "api_error_status": null,
   "executions": 2,
-  "failed_executions": [],
-  "first_execution_success": true,
-  "executions_until_first_success": 1,
+  "failed_executions": [
+    {
+      "n": 1,
+      "command": ".venv/bin/brainsurgery out/T3/plan.yaml 2>&1 | tail -40",
+      "message": "TransformError: count.of matched zero tensors: model::h\\.\\d+\\.attn\\.bias",
+      "error_class": "no_match"
+    }
+  ],
+  "first_execution_success": false,
+  "executions_until_first_success": 2,
   "final_text": "T3 is done. The plan is at `out/T3/plan.yaml`, the checkpoint in `out/T3/`, and the self-report in `out/T3/REPORT.md`.\n\n**Approach:** three transforms \u2014 `delete` the 12 `h.<i>.attn.bias` buffers, `cast_` the 48 projection matrices in place to bfloat16, and a bracketing pair of `assert` blocks. The cast pattern is anchored on the four module names (`h\\.\\d+\\.(?:attn\\.c_attn|attn\\.c_proj|mlp\\.c_fc|mlp\\.c_proj)\\.weight`) rather than anything like `.*weight`, which would have swept in `wte`, `wpe` and the layer norms.\n\n**On \"exactly 48 tensors are bfloat16\":** no assert operator selects tensors by dtype \u2014 `count` counts name matches and `dtype` tests them. So I pinned it from both sides: the 48 projections match and are bfloat16, *and* the complementary pattern (negative lookahead) matches exactly 100 tensors that are all still float32. 48 + 100 = 148 total, which is the fourth required check.\n\n**Executions: 2.** The first failed on `count: { of: 'h\\.\\d+\\.attn\\.bias', is: 0 }` \u2014 the reference resolver raises on a zero-match reference before `count` compares, so a count of zero isn't expressible; absence has to go through `not: { exists: ... }`, whose payload is a bare tensor-ref rather than the `{ of: ... }` mapping the other operators take. Nothing was written on that run.\n\n**Independent verification** (reading the shards directly, not through brainsurgery): 148 tensors; `weight_map` covers exactly those and names exactly the four shard files on disk; shard payloads 66,259,968 / 66,256,896 / 40,983,552 bytes all within the 67,108,864 budget, with `wte.weight` (154,389,504 bytes) alone in shard 4; exactly 48 bfloat16 tensors and they are exactly the projections; every value bit-exact against `input.to(bfloat16)` for the projections and against the unchanged input for the other 100; the 12 deleted keys are exactly the mask buffers, with no renames.\n\nI did not run `grade.py` \u2014 it isn't present in the sandbox."
 }

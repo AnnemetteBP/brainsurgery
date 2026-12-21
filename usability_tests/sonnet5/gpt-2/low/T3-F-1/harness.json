@@ -32,7 +32,7 @@
       "n": 1,
       "command": "python -c \"import torch, safetensors\" && python out/T3/solution.py",
       "message": "FileNotFoundError: No such file or directory: \"/home/rootkidd/Projects/brainsurgery/usability_tests/sonnet5/gpt-2/low/inputs/base/model.safetensors\"",
-      "error_class": ""
+      "error_class": "crash"
     }
   ],
   "first_execution_success": false,
